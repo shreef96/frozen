@@ -1,11 +1,11 @@
 {
-  "name": "Frozen - نظام التصدير",
+  "name": "Frozen - Export System",
   "short_name": "Frozen",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "dir": "rtl",
-  "lang": "ar",
+  "dir": "ltr",
+  "lang": "en",
   "background_color": "#0f2a3d",
   "theme_color": "#0f2a3d",
   "icons": [
