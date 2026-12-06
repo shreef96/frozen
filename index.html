@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frozen - نظام التصدير</title>
+<title>Frozen - Export System</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f2a3d">
 <link rel="icon" href="icon-192.png">
@@ -29,7 +29,7 @@ button.p:hover{background:var(--mainD)}
 button.s{background:#fff;border:1px solid var(--line);padding:5px 10px;border-radius:6px;cursor:pointer}
 button.d{color:var(--bad)}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:6px;border-bottom:1px solid var(--line);text-align:right}
+th,td{padding:6px;border-bottom:1px solid var(--line);text-align:left}
 th{background:var(--ice)}
 .tw{overflow-x:auto}
 tr.click{cursor:pointer}tr.click:hover{background:var(--ice)}
@@ -38,7 +38,7 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--ice)}
 .tot{display:flex;gap:20px;flex-wrap:wrap;font-weight:bold;margin-top:10px}
 .login{max-width:320px;margin:70px auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-.chk{display:inline-flex;gap:4px;align-items:center;margin-left:10px;font-size:13px}
+.chk{display:inline-flex;gap:4px;align-items:center;margin-right:10px;font-size:13px}
 .chk input{width:auto}
 </style>
 </head>
@@ -49,8 +49,8 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--ice)}
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 const LOGO = '<img src="logo.png" alt="Frozen" onerror="this.style.display=\'none\'">';
-const PERMS = {inv_view:'عرض الفواتير',inv_add:'إضافة فاتورة',inv_edit:'تعديل فاتورة',exp_view:'عرض المصروفات',exp_add:'إضافة مصروف',exp_edit:'تعديل/حذف مصروف'};
-const LISTS = {incoterm:'Incoterm',currency:'العملات',country:'الدول',product:'الأصناف',pack:'نوع العبوة',pallet:'التبليت',portLoad:'موانئ التحميل',portDest:'موانئ الوصول',line:'الخطوط الملاحية',expType:'أنواع المصروفات',vendor:'الشركات/الموردين'};
+const PERMS = {inv_view:'View invoices',inv_add:'Add invoice',inv_edit:'Edit invoice',exp_view:'View expenses',exp_add:'Add expense',exp_edit:'Edit/delete expense'};
+const LISTS = {incoterm:'Incoterm',currency:'Currencies',country:'Countries',product:'Products',pack:'Packing type',pallet:'Pallets',portLoad:'Loading ports',portDest:'Destination ports',line:'Shipping lines',expType:'Expense types',vendor:'Vendors'};
 let S = {token:null,user:null,lists:[],tab:'invoices',inv:null,cur:null};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -72,8 +72,8 @@ const f = (label, html) => `<div><label>${label}</label>${html}</div>`;
 const inp = (id, label, v = '', t = 'text') => f(label, `<input id="${id}" type="${t}" value="${esc(v)}">`);
 
 function loginView() {
-  $('app').innerHTML = `<div class="box login"><div style="text-align:center">${LOGO}</div><h3>Frozen - تسجيل الدخول</h3>
-    ${inp('u','اليوزر')}<br>${inp('p','الباسورد','','password')}<br><button class="p" onclick="login()">دخول</button></div>`;
+  $('app').innerHTML = `<div class="box login"><div style="text-align:center">${LOGO}</div><h3>Frozen - Sign in</h3>
+    ${inp('u','Username')}<br>${inp('p','Password','','password')}<br><button class="p" onclick="login()">Sign in</button></div>`;
 }
 async function login() {
   const j = await api('login', {username: $('u').value.trim(), password: $('p').value});
@@ -84,23 +84,23 @@ async function loadLists() { S.lists = (await api('lists')).lists; }
 function logout() { sessionStorage.clear(); S.token = null; loginView(); }
 
 function shell() {
-  const tabs = [['invoices','الفواتير'], ['new','فاتورة جديدة']];
-  if (S.user.perms.includes('admin')) tabs.push(['users','المستخدمين'], ['lists','القوائم']);
+  const tabs = [['invoices','Invoices'], ['new','New invoice']];
+  if (S.user.perms.includes('admin')) tabs.push(['users','Users'], ['lists','Lists']);
   $('app').innerHTML = `<header>${LOGO}<b>FROZEN</b><nav>${tabs.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav>
-    <span>${esc(S.user.name)}</span><button class="s" onclick="logout()">خروج</button></header><main id="main"></main>`;
+    <span>${esc(S.user.name)}</span><button class="s" onclick="logout()">Sign out</button></header><main id="main"></main>`;
   ({invoices: invoicesView, new: () => invoiceForm(), users: usersView, lists: listsView, detail: detailView})[S.tab]();
 }
 function go(t, inv) { S.tab = t; if (inv !== undefined) S.inv = inv; shell(); }
 
-// ---------- الفواتير ----------
+// ---------- Invoices ----------
 async function invoicesView() {
-  if (!can('inv_view')) return $('main').innerHTML = '<div class="box">مفيش صلاحية عرض الفواتير</div>';
+  if (!can('inv_view')) return $('main').innerHTML = '<div class="box">You do not have permission to view invoices</div>';
   const {invoices} = await api('invoices'); S.invoices = invoices;
-  $('main').innerHTML = `<div class="box"><div class="row"><div style="flex:1">${inp('q','بحث (رقم الفاتورة / العميل)')}</div></div></div>
-    <div class="box tw"><table><thead><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>الدولة</th><th>العملة</th><th>الحاوية</th><th>المصروفات (ج.م)</th></tr></thead><tbody id="tb"></tbody></table></div>`;
+  $('main').innerHTML = `<div class="box"><div class="row"><div style="flex:1">${inp('q','Search (invoice no. / customer)')}</div></div></div>
+    <div class="box tw"><table><thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Country</th><th>Currency</th><th>Container</th><th>Expenses (EGP)</th></tr></thead><tbody id="tb"></tbody></table></div>`;
   const draw = () => { const q = $('q').value.toLowerCase();
     $('tb').innerHTML = invoices.filter(i => (i.invNo + ' ' + i.customer).toLowerCase().includes(q)).map(i =>
-      `<tr class="click" onclick="go('detail','${esc(i.invNo)}')"><td>${esc(i.invNo)}</td><td>${esc(i.date)}</td><td>${esc(i.customer)}</td><td>${esc(i.country)}</td><td>${esc(i.currency)}</td><td>${esc(i.container)}</td><td>${i.expEGP === null ? '-' : num(i.expEGP)}</td></tr>`).join('') || '<tr><td colspan="7">مفيش فواتير</td></tr>'; };
+      `<tr class="click" onclick="go('detail','${esc(i.invNo)}')"><td>${esc(i.invNo)}</td><td>${esc(i.date)}</td><td>${esc(i.customer)}</td><td>${esc(i.country)}</td><td>${esc(i.currency)}</td><td>${esc(i.container)}</td><td>${i.expEGP === null ? '-' : num(i.expEGP)}</td></tr>`).join('') || '<tr><td colspan="7">No invoices</td></tr>'; };
   $('q').oninput = draw; draw();
 }
 
@@ -116,20 +116,20 @@ function calc(n) { $('tn' + n).value = (($('ct' + n).value || 0) * ($('kg' + n).
 function addItem() { $('items').insertAdjacentHTML('beforeend', itemRow()); }
 
 async function invoiceForm(inv = {}, items = []) {
-  if (!can('inv_add') && !inv.invNo) return $('main').innerHTML = '<div class="box">مفيش صلاحية إضافة فاتورة</div>';
+  if (!can('inv_add') && !inv.invNo) return $('main').innerHTML = '<div class="box">You do not have permission to add invoices</div>';
   itemN = 0;
-  $('main').innerHTML = `<div class="box"><h3>${inv.invNo ? 'تعديل فاتورة ' + esc(inv.invNo) : 'فاتورة جديدة'}</h3><div class="g">
-    ${inp('invNo','رقم الفاتورة', inv.invNo)}${inp('date','التاريخ', inv.date || new Date().toISOString().slice(0,10),'date')}
-    ${inp('customer','اسم العميل', inv.customer)}${f('الدولة', sel('country','country',inv.country))}${inp('phone','التليفون', inv.phone)}${inp('email','الإيميل', inv.email,'email')}
-    ${f('Incoterm', sel('incoterm','incoterm',inv.incoterm))}${f('عملة الفاتورة', sel('currency','currency',inv.currency || 'USD'))}
-    ${f('سعر الصرف (ج.م)', `<input id="rate" type="number" step="0.0001" value="${inv.rate ?? ''}">`)}
-    ${f('ميناء التحميل', sel('portLoad','portLoad',inv.portLoad))}${f('ميناء الوصول', sel('portDest','portDest',inv.portDest))}
-    ${inp('loadDate','تاريخ التحميل', inv.loadDate,'date')}${inp('departDate','تاريخ المغادرة', inv.departDate,'date')}${inp('arriveDate','تاريخ الوصول', inv.arriveDate,'date')}
-    ${inp('booking','رقم الحجز', inv.booking)}${f('الخط الملاحي', sel('line','line',inv.line))}${inp('bl','رقم BL', inv.bl)}${inp('container','رقم الحاوية', inv.container)}
+  $('main').innerHTML = `<div class="box"><h3>${inv.invNo ? 'Edit invoice ' + esc(inv.invNo) : 'New invoice'}</h3><div class="g">
+    ${inp('invNo','Invoice no.', inv.invNo)}${inp('date','Date', inv.date || new Date().toISOString().slice(0,10),'date')}
+    ${inp('customer','Customer name', inv.customer)}${f('Country', sel('country','country',inv.country))}${inp('phone','Phone', inv.phone)}${inp('email','Email', inv.email,'email')}
+    ${f('Incoterm', sel('incoterm','incoterm',inv.incoterm))}${f('Invoice currency', sel('currency','currency',inv.currency || 'USD'))}
+    ${f('Exchange rate (EGP)', `<input id="rate" type="number" step="0.0001" value="${inv.rate ?? ''}">`)}
+    ${f('Loading port', sel('portLoad','portLoad',inv.portLoad))}${f('Destination port', sel('portDest','portDest',inv.portDest))}
+    ${inp('loadDate','Loading date', inv.loadDate,'date')}${inp('departDate','Departure date', inv.departDate,'date')}${inp('arriveDate','Arrival date', inv.arriveDate,'date')}
+    ${inp('booking','Booking no.', inv.booking)}${f('Shipping line', sel('line','line',inv.line))}${inp('bl','BL no.', inv.bl)}${inp('container','Container no.', inv.container)}
   </div></div>
-  <div class="box tw"><h3>الأصناف</h3><table><thead><tr><th>الصنف</th><th>العبوة</th><th>التبليت</th><th>عدد الكراتين</th><th>كجم/كرتونة</th><th>طن</th><th>السعر</th><th></th></tr></thead>
-    <tbody id="items">${(items.length ? items : [{}]).map(itemRow).join('')}</tbody></table><br><button class="s" onclick="addItem()">+ صنف</button></div>
-  <button class="p" onclick="saveInvoice(${!!inv.invNo})">حفظ الفاتورة</button>`;
+  <div class="box tw"><h3>Products</h3><table><thead><tr><th>Product</th><th>Packing</th><th>Pallets</th><th>Cartons</th><th>Kg/carton</th><th>Tons</th><th>Price</th><th></th></tr></thead>
+    <tbody id="items">${(items.length ? items : [{}]).map(itemRow).join('')}</tbody></table><br><button class="s" onclick="addItem()">+ Item</button></div>
+  <button class="p" onclick="saveInvoice(${!!inv.invNo})">Save invoice</button>`;
   const setRate = async () => { if (inv.rate && $('currency').dataset.t !== '1') return; $('rate').value = (await api('rate', {currency: $('currency').value})).rate.toFixed(4); };
   $('currency').onchange = () => { $('currency').dataset.t = '1'; setRate(); };
   if (!inv.invNo) setRate();
@@ -137,14 +137,14 @@ async function invoiceForm(inv = {}, items = []) {
 async function saveInvoice(edit) {
   const g = id => $(id).value, invoice = {};
   ['invNo','date','customer','country','phone','email','incoterm','currency','rate','portLoad','portDest','loadDate','departDate','arriveDate','booking','line','bl','container'].forEach(k => invoice[k] = g(k));
-  if (!invoice.invNo || !invoice.customer) return toast('اكتب رقم الفاتورة واسم العميل', true);
-  if (!edit && S.invoices && S.invoices.some(i => String(i.invNo) === invoice.invNo)) return toast('رقم الفاتورة موجود قبل كده', true);
+  if (!invoice.invNo || !invoice.customer) return toast('Enter the invoice number and customer name', true);
+  if (!edit && S.invoices && S.invoices.some(i => String(i.invNo) === invoice.invNo)) return toast('This invoice number already exists', true);
   const items = [...document.querySelectorAll('#items tr')].map(tr => { const n = tr.dataset.r;
     return {product: g('pr'+n), pack: g('pk'+n), pallet: g('pl'+n), cartons: g('ct'+n), kg: g('kg'+n), tons: g('tn'+n), price: g('pc'+n)}; }).filter(i => i.product || i.cartons);
-  await api('saveInvoice', {invoice, items}); toast('تم الحفظ'); go('detail', invoice.invNo);
+  await api('saveInvoice', {invoice, items}); toast('Saved'); go('detail', invoice.invNo);
 }
 
-// ---------- تفاصيل الفاتورة والمصروفات ----------
+// ---------- Invoice details & expenses ----------
 async function detailView() {
   if (!S.invoices) S.invoices = (await api('invoices')).invoices;
   const inv = S.invoices.find(i => String(i.invNo) === String(S.inv)); if (!inv) return go('invoices');
@@ -152,20 +152,20 @@ async function detailView() {
   const toInv = e => e.currency === inv.currency ? Number(e.amountFC) : Number(e.amountEGP) / Number(inv.rate || 1);
   const totE = d.expenses.reduce((a, e) => a + Number(e.amountEGP || 0), 0), totI = d.expenses.reduce((a, e) => a + toInv(e), 0);
   const rev = d.items.reduce((a, i) => a + Number(i.tons || 0) * Number(i.price || 0), 0);
-  $('main').innerHTML = `<div class="box"><div class="row"><h3 style="flex:1">فاتورة ${esc(inv.invNo)} - ${esc(inv.customer)} (${esc(inv.country)})</h3>
-    ${can('inv_edit') ? '<button class="s" id="ed">تعديل</button>' : ''}<button class="s" onclick="go(\'invoices\')">رجوع</button></div>
-    <div>${esc(inv.incoterm)} | ${esc(inv.currency)} @ ${esc(inv.rate)} | ${esc(inv.portLoad)} ← ${esc(inv.portDest)} | ${esc(inv.line)} | BL ${esc(inv.bl)} | حاوية ${esc(inv.container)}</div></div>
-    <div class="box tw"><h3>الأصناف</h3><table><thead><tr><th>الصنف</th><th>العبوة</th><th>التبليت</th><th>كراتين</th><th>كجم</th><th>طن</th><th>السعر</th></tr></thead><tbody>
+  $('main').innerHTML = `<div class="box"><div class="row"><h3 style="flex:1">Invoice ${esc(inv.invNo)} - ${esc(inv.customer)} (${esc(inv.country)})</h3>
+    ${can('inv_edit') ? '<button class="s" id="ed">Edit</button>' : ''}<button class="s" onclick="go(\'invoices\')">Back</button></div>
+    <div>${esc(inv.incoterm)} | ${esc(inv.currency)} @ ${esc(inv.rate)} | ${esc(inv.portLoad)} ← ${esc(inv.portDest)} | ${esc(inv.line)} | BL ${esc(inv.bl)} | Container ${esc(inv.container)}</div></div>
+    <div class="box tw"><h3>Products</h3><table><thead><tr><th>Product</th><th>Packing</th><th>Pallets</th><th>Cartons</th><th>Kg</th><th>Tons</th><th>Price</th></tr></thead><tbody>
     ${d.items.map(i => `<tr><td>${esc(i.product)}</td><td>${esc(i.pack)}</td><td>${esc(i.pallet)}</td><td>${num(i.cartons)}</td><td>${num(i.kg)}</td><td>${num(i.tons)}</td><td>${num(i.price)}</td></tr>`).join('')}</tbody></table>
-    <div class="tot"><span>إجمالي قيمة الفاتورة: ${num(rev)} ${esc(inv.currency)}</span></div></div>
-    ${can('exp_view') ? `<div class="box tw"><h3>المصروفات</h3><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الشركة</th><th>العملة</th><th>بالعملة</th><th>سعر الصرف</th><th>بالجنيه</th><th>ملاحظة</th><th></th></tr></thead><tbody>
+    <div class="tot"><span>Invoice total: ${num(rev)} ${esc(inv.currency)}</span></div></div>
+    ${can('exp_view') ? `<div class="box tw"><h3>Expenses</h3><table><thead><tr><th>Date</th><th>Type</th><th>Vendor</th><th>Currency</th><th>In currency</th><th>Exchange rate</th><th>In EGP</th><th>Note</th><th></th></tr></thead><tbody>
     ${d.expenses.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.type)}</td><td>${esc(e.vendor)}</td><td>${esc(e.currency)}</td><td>${num(e.amountFC)}</td><td>${esc(e.rate)}</td><td>${num(e.amountEGP)}</td><td>${esc(e.note)}</td>
-    <td>${can('exp_edit') ? `<button class="s d" onclick="delExp('${e.id}')">حذف</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9">مفيش مصروفات</td></tr>'}</tbody></table>
-    <div class="tot"><span>إجمالي المصروفات: ${num(totE)} ج.م</span><span>= ${num(totI)} ${esc(inv.currency)}</span><span>الفرق عن قيمة الفاتورة: ${num(rev - totI)} ${esc(inv.currency)}</span></div></div>
-    ${can('exp_add') ? `<div class="box"><h3>إضافة مصروف (ممكن أكتر من دفعة لنفس الشركة)</h3><div class="g">
-    ${inp('xd','التاريخ', new Date().toISOString().slice(0,10),'date')}${f('نوع المصروف', sel('expType','xt'))}${f('الشركة', sel('vendor','xv'))}${f('العملة', sel('currency','xc', inv.currency))}
-    ${f('سعر الصرف', '<input id="xr" type="number" step="0.0001" oninput="xcalc(\'r\')">')}${f('المبلغ بالعملة', '<input id="xf" type="number" step="0.01" oninput="xcalc(\'f\')">')}${f('المبلغ بالجنيه', '<input id="xe" type="number" step="0.01" oninput="xcalc(\'e\')">')}${inp('xn','ملاحظة')}
-    </div><br><button class="p" onclick="saveExp()">حفظ المصروف</button></div>` : ''}` : ''}`;
+    <td>${can('exp_edit') ? `<button class="s d" onclick="delExp('${e.id}')">Delete</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9">No expenses</td></tr>'}</tbody></table>
+    <div class="tot"><span>Total expenses: ${num(totE)} EGP</span><span>= ${num(totI)} ${esc(inv.currency)}</span><span>Difference from invoice total: ${num(rev - totI)} ${esc(inv.currency)}</span></div></div>
+    ${can('exp_add') ? `<div class="box"><h3>Add expense (a vendor can have several payments)</h3><div class="g">
+    ${inp('xd','Date', new Date().toISOString().slice(0,10),'date')}${f('Expense type', sel('expType','xt'))}${f('Vendor', sel('vendor','xv'))}${f('Currency', sel('currency','xc', inv.currency))}
+    ${f('Exchange rate', '<input id="xr" type="number" step="0.0001" oninput="xcalc(\'r\')">')}${f('Amount in currency', '<input id="xf" type="number" step="0.01" oninput="xcalc(\'f\')">')}${f('Amount in EGP', '<input id="xe" type="number" step="0.01" oninput="xcalc(\'e\')">')}${inp('xn','Note')}
+    </div><br><button class="p" onclick="saveExp()">Save expense</button></div>` : ''}` : ''}`;
   if ($('ed')) $('ed').onclick = () => invoiceForm(inv, d.items);
   if ($('xc')) { $('xr').value = inv.currency === $('xc').value ? inv.rate : ''; $('xc').onchange = async () => { $('xr').value = (await api('rate', {currency: $('xc').value})).rate.toFixed(4); xcalc('r'); }; }
 }
@@ -173,38 +173,38 @@ function xcalc(src) { const r = +$('xr').value, fc = +$('xf').value, e = +$('xe'
   if (src === 'e' && r) $('xf').value = (e / r).toFixed(2); else if (src !== 'e' && r) $('xe').value = (fc * r).toFixed(2); }
 async function saveExp() {
   const x = {invNo: S.cur.invNo, date: $('xd').value, type: $('xt').value, vendor: $('xv').value, currency: $('xc').value, amountFC: $('xf').value, rate: $('xr').value, amountEGP: $('xe').value, note: $('xn').value};
-  if (!x.type || !x.amountEGP) return toast('اختار النوع واكتب المبلغ', true);
-  await api('saveExpense', {expense: x}); toast('تم الحفظ'); detailView();
+  if (!x.type || !x.amountEGP) return toast('Select a type and enter the amount', true);
+  await api('saveExpense', {expense: x}); toast('Saved'); detailView();
 }
-async function delExp(id) { if (confirm('تحذف المصروف؟')) { await api('delExpense', {id}); detailView(); } }
+async function delExp(id) { if (confirm('Delete this expense?')) { await api('delExpense', {id}); detailView(); } }
 
-// ---------- المستخدمين ----------
+// ---------- Users ----------
 async function usersView() {
   const {users} = await api('users');
-  const permBoxes = (p = []) => Object.keys(PERMS).map(k => `<label class="chk"><input type="checkbox" value="${k}" ${p.includes(k) || p.includes('admin') ? 'checked' : ''}>${PERMS[k]}</label>`).join('') + `<label class="chk"><input type="checkbox" value="admin" ${p.includes('admin') ? 'checked' : ''}>أدمن</label>`;
-  $('main').innerHTML = `<div class="box"><h3>مستخدم جديد</h3><div class="g">${inp('nu','اليوزر')}${inp('nn','الاسم')}${inp('np','الباسورد','','password')}</div><div id="np_">${permBoxes()}</div><br><button class="p" onclick="saveUser('n')">إضافة</button></div>
-    ${users.map((u, i) => `<div class="box" id="u${i}"><b>${esc(u.username)}</b> - <input id="un${i}" style="width:180px" value="${esc(u.name)}"> <input id="up${i}" type="password" placeholder="باسورد جديد (اختياري)" style="width:200px">
-    <label class="chk"><input id="ua${i}" type="checkbox" ${u.active !== false ? 'checked' : ''}>مفعّل</label><div>${permBoxes(u.perms)}</div><br><button class="s" onclick="saveUser(${i},'${esc(u.username)}')">حفظ</button></div>`).join('')}`;
+  const permBoxes = (p = []) => Object.keys(PERMS).map(k => `<label class="chk"><input type="checkbox" value="${k}" ${p.includes(k) || p.includes('admin') ? 'checked' : ''}>${PERMS[k]}</label>`).join('') + `<label class="chk"><input type="checkbox" value="admin" ${p.includes('admin') ? 'checked' : ''}>Admin</label>`;
+  $('main').innerHTML = `<div class="box"><h3>New user</h3><div class="g">${inp('nu','Username')}${inp('nn','Name')}${inp('np','Password','','password')}</div><div id="np_">${permBoxes()}</div><br><button class="p" onclick="saveUser('n')">Add</button></div>
+    ${users.map((u, i) => `<div class="box" id="u${i}"><b>${esc(u.username)}</b> - <input id="un${i}" style="width:180px" value="${esc(u.name)}"> <input id="up${i}" type="password" placeholder="New password (optional)" style="width:200px">
+    <label class="chk"><input id="ua${i}" type="checkbox" ${u.active !== false ? 'checked' : ''}>Active</label><div>${permBoxes(u.perms)}</div><br><button class="s" onclick="saveUser(${i},'${esc(u.username)}')">Save</button></div>`).join('')}`;
 }
 async function saveUser(i, username) {
   const box = i === 'n' ? $('np_') : $('u' + i).querySelector('div'), perms = [...box.querySelectorAll('input:checked')].map(c => c.value);
   const d = i === 'n' ? {username: $('nu').value.trim(), name: $('nn').value, password: $('np').value, perms, active: true}
                       : {username, name: $('un' + i).value, password: $('up' + i).value, perms, active: $('ua' + i).checked};
-  if (!d.username) return toast('اكتب اليوزر', true);
-  await api('saveUser', d); toast('تم الحفظ'); usersView();
+  if (!d.username) return toast('Enter a username', true);
+  await api('saveUser', d); toast('Saved'); usersView();
 }
 
-// ---------- القوائم ----------
+// ---------- Lists ----------
 async function listsView() {
   await loadLists();
   $('main').innerHTML = Object.keys(LISTS).map(t => `<div class="box"><h3>${LISTS[t]}</h3>
     ${S.lists.filter(l => l.type === t).map(l => `<span class="chk" style="border:1px solid var(--line);border-radius:14px;padding:3px 9px">${esc(l.value)} <button class="s d" style="padding:0 6px" onclick="delList(${l._row})">x</button></span>`).join('')}
-    <div class="row" style="margin-top:8px"><input id="a_${t}" style="max-width:240px" placeholder="إضافة"><button class="s" onclick="addList('${t}')">إضافة</button></div></div>`).join('');
+    <div class="row" style="margin-top:8px"><input id="a_${t}" style="max-width:240px" placeholder="Add"><button class="s" onclick="addList('${t}')">Add</button></div></div>`).join('');
 }
 async function addList(t) { const v = $('a_' + t).value.trim(); if (!v) return; await api('addList', {type: t, value: v}); listsView(); }
-async function delList(row) { if (confirm('تحذف العنصر؟')) { await api('delList', {row}); listsView(); } }
+async function delList(row) { if (confirm('Delete this item?')) { await api('delList', {row}); listsView(); } }
 
-// ---------- بداية ----------
+// ---------- Start ----------
 (async () => {
   const s = sessionStorage.getItem('fz');
   if (s) { try { const o = JSON.parse(s); S.token = o.t; S.user = o.u; await loadLists(); return shell(); } catch (e) { sessionStorage.clear(); } }
