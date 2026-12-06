@@ -17,7 +17,7 @@ header b{font-size:20px;letter-spacing:1px}
 nav{display:flex;gap:6px;flex:1;flex-wrap:wrap}
 nav button{background:transparent;color:#cfe6f0;border:1px solid #3b5b70;padding:6px 12px;border-radius:6px;cursor:pointer}
 nav button.on{background:var(--ice);color:var(--ink)}
-header img{height:38px;border-radius:6px}.login img{height:80px}
+header img{height:40px;background:#fff;border-radius:6px;padding:3px 8px}
 main{max-width:1100px;margin:16px auto;padding:0 12px}
 .box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
 h3{margin:0 0 10px}
@@ -36,7 +36,16 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--ice)}
 #msg{position:fixed;bottom:14px;left:14px;background:var(--ink);color:#fff;padding:9px 14px;border-radius:6px;display:none}
 #msg.err{background:var(--bad)}
 .tot{display:flex;gap:20px;flex-wrap:wrap;font-weight:bold;margin-top:10px}
-.login{max-width:320px;margin:70px auto}
+.lg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#e8f3f8 0%,#f6fafc 55%,#d7eaf3 100%)}
+.lc{width:100%;max-width:480px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:44px 44px 30px;box-shadow:0 18px 50px rgba(15,42,61,.12)}
+.lc .logo{text-align:center;margin-bottom:22px}.lc .logo img{height:110px;max-width:100%}
+.lc h2{margin:0 0 4px;font-size:24px;text-align:center}.lc .sub{text-align:center;color:#567;margin-bottom:26px}
+.lc label{font-size:14px;font-weight:bold;margin-bottom:6px}.lc input{padding:12px 14px;font-size:16px;border-radius:8px}
+.lc input:focus{outline:2px solid var(--main);border-color:var(--main)}
+.lc .fld{margin-bottom:18px}.pw{position:relative}.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--main);cursor:pointer;font:inherit;font-size:13px}
+.lc .go{width:100%;padding:13px;font-size:16px;margin-top:6px}
+.lc .err{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:6px}
+.lc .ft{text-align:center;color:#789;font-size:12px;margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .chk{display:inline-flex;gap:4px;align-items:center;margin-right:10px;font-size:13px}
 .chk input{width:auto}
@@ -72,13 +81,23 @@ const f = (label, html) => `<div><label>${label}</label>${html}</div>`;
 const inp = (id, label, v = '', t = 'text') => f(label, `<input id="${id}" type="${t}" value="${esc(v)}">`);
 
 function loginView() {
-  $('app').innerHTML = `<div class="box login"><div style="text-align:center">${LOGO}</div><h3>Frozen - Sign in</h3>
-    ${inp('u','Username')}<br>${inp('p','Password','','password')}<br><button class="p" onclick="login()">Sign in</button></div>`;
+  $('app').innerHTML = `<div class="lg"><div class="lc"><div class="logo">${LOGO}</div>
+    <h2>Welcome back</h2><div class="sub">Sign in to the Frozen export system</div>
+    <div class="fld"><label for="u">Username</label><input id="u" autocomplete="username" autofocus></div>
+    <div class="fld"><label for="p">Password</label><div class="pw"><input id="p" type="password" autocomplete="current-password"><button type="button" id="sp">Show</button></div></div>
+    <div class="err" id="le"></div><button class="p go" id="lb">Sign in</button>
+    <div class="ft">Frozen for Agricultural Investment &middot; www.frozzengarden.com</div></div></div>`;
+  $('sp').onclick = () => { const t = $('p').type === 'password'; $('p').type = t ? 'text' : 'password'; $('sp').textContent = t ? 'Hide' : 'Show'; };
+  ['u','p'].forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') login(); }));
+  $('lb').onclick = login;
 }
 async function login() {
-  const j = await api('login', {username: $('u').value.trim(), password: $('p').value});
-  S.token = j.token; S.user = j.user; sessionStorage.setItem('fz', JSON.stringify({t: j.token, u: j.user}));
-  await loadLists(); shell();
+  const b = $('lb'); b.disabled = true; b.textContent = 'Signing in...'; $('le').textContent = '';
+  try {
+    const j = await api('login', {username: $('u').value.trim(), password: $('p').value});
+    S.token = j.token; S.user = j.user; sessionStorage.setItem('fz', JSON.stringify({t: j.token, u: j.user}));
+    await loadLists(); shell();
+  } catch (e) { $('le').textContent = e.message; b.disabled = false; b.textContent = 'Sign in'; }
 }
 async function loadLists() { S.lists = (await api('lists')).lists; }
 function logout() { sessionStorage.clear(); S.token = null; loginView(); }
