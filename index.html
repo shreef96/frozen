@@ -49,6 +49,7 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--ice)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .chk{display:inline-flex;gap:4px;align-items:center;margin-right:10px;font-size:13px}
 .chk input{width:auto}
+@media print{header,.noprint,#msg,button{display:none!important}body{background:#fff}.box{border:0;padding:0}}
 </style>
 </head>
 <body>
@@ -58,9 +59,9 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--ice)}
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 const LOGO = '<img src="logo.png" alt="Frozen" onerror="this.style.display=\'none\'">';
-const PERMS = {inv_view:'View invoices',inv_add:'Add invoice',inv_edit:'Edit invoice',exp_view:'View expenses',exp_add:'Add expense',exp_edit:'Edit/delete expense'};
-const LISTS = {incoterm:'Incoterm',currency:'Currencies',country:'Countries',product:'Products',pack:'Packing type',pallet:'Pallets',portLoad:'Loading ports',portDest:'Destination ports',line:'Shipping lines',expType:'Expense types',vendor:'Vendors'};
-let S = {token:null,user:null,lists:[],tab:'invoices',inv:null,cur:null};
+const PERMS = {inv_view:'View invoices',inv_add:'Add invoice',inv_edit:'Edit invoice',exp_view:'View expenses',exp_add:'Add expense',exp_edit:'Edit/delete expense',pay_view:'View payments',pay_add:'Add payment',pay_edit:'Delete payment',rep_view:'View reports'};
+const LISTS = {payMethod:'Payment methods',incoterm:'Incoterm',currency:'Currencies',country:'Countries',product:'Products',pack:'Packing type',pallet:'Pallets',portLoad:'Loading ports',portDest:'Destination ports',line:'Shipping lines',expType:'Expense types',vendor:'Vendors'};
+let S = {token:null,user:null,lists:JSON.parse(localStorage.getItem('fzL')||'[]'),settings:null,tab:'invoices',inv:null,cur:null};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num = n => Number(n || 0).toLocaleString('en-US', {maximumFractionDigits: 2});
@@ -95,72 +96,92 @@ async function login() {
   const b = $('lb'); b.disabled = true; b.textContent = 'Signing in...'; $('le').textContent = '';
   try {
     const j = await api('login', {username: $('u').value.trim(), password: $('p').value});
-    S.token = j.token; S.user = j.user; sessionStorage.setItem('fz', JSON.stringify({t: j.token, u: j.user}));
-    await loadLists(); shell();
+    S.token = j.token; S.user = j.user; S.lists = j.lists; S.settings = j.settings; localStorage.setItem('fzL', JSON.stringify(S.lists)); sessionStorage.setItem('fz', JSON.stringify({t: j.token, u: j.user}));
+    shell();
   } catch (e) { $('le').textContent = e.message; b.disabled = false; b.textContent = 'Sign in'; }
 }
-async function loadLists() { S.lists = (await api('lists')).lists; }
+async function loadLists() { S.lists = (await api('lists')).lists; localStorage.setItem('fzL', JSON.stringify(S.lists)); }
 function logout() { sessionStorage.clear(); S.token = null; loginView(); }
 
 function shell() {
   const tabs = [['invoices','Invoices'], ['new','New invoice']];
-  if (S.user.perms.includes('admin')) tabs.push(['users','Users'], ['lists','Lists']);
+  if (can('rep_view')) tabs.push(['reports','Reports']);
+  if (S.user.perms.includes('admin')) tabs.push(['users','Users'], ['lists','Lists'], ['company','Company']);
   $('app').innerHTML = `<header>${LOGO}<b>FROZEN</b><nav>${tabs.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav>
     <span>${esc(S.user.name)}</span><button class="s" onclick="logout()">Sign out</button></header><main id="main"></main>`;
-  ({invoices: invoicesView, new: () => invoiceForm(), users: usersView, lists: listsView, detail: detailView})[S.tab]();
+  ({invoices: invoicesView, new: () => invoiceForm(), users: usersView, lists: listsView, detail: detailView, reports: reportsView, company: companyView})[S.tab]();
 }
 function go(t, inv) { S.tab = t; if (inv !== undefined) S.inv = inv; shell(); }
 
 // ---------- Invoices ----------
 async function invoicesView() {
   if (!can('inv_view')) return $('main').innerHTML = '<div class="box">You do not have permission to view invoices</div>';
-  const {invoices} = await api('invoices'); S.invoices = invoices;
   $('main').innerHTML = `<div class="box"><div class="row"><div style="flex:1">${inp('q','Search (invoice no. / customer)')}</div></div></div>
     <div class="box tw"><table><thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Country</th><th>Currency</th><th>Container</th><th>Expenses (EGP)</th></tr></thead><tbody id="tb"></tbody></table></div>`;
-  const draw = () => { const q = $('q').value.toLowerCase();
-    $('tb').innerHTML = invoices.filter(i => (i.invNo + ' ' + i.customer).toLowerCase().includes(q)).map(i =>
+  const draw = () => { if (!$('q')) return; const q = $('q').value.toLowerCase(), inv = S.invoices;
+    $('tb').innerHTML = !inv ? '<tr><td colspan="7">Loading...</td></tr>' : inv.filter(i => (i.invNo + ' ' + i.customer).toLowerCase().includes(q)).map(i =>
       `<tr class="click" onclick="go('detail','${esc(i.invNo)}')"><td>${esc(i.invNo)}</td><td>${esc(i.date)}</td><td>${esc(i.customer)}</td><td>${esc(i.country)}</td><td>${esc(i.currency)}</td><td>${esc(i.container)}</td><td>${i.expEGP === null ? '-' : num(i.expEGP)}</td></tr>`).join('') || '<tr><td colspan="7">No invoices</td></tr>'; };
   $('q').oninput = draw; draw();
+  S.invoices = (await api('invoices')).invoices; draw();
 }
 
 let itemN = 0;
 function itemRow(i = {}) {
-  const n = ++itemN;
-  return `<tr data-r="${n}"><td>${sel('product','pr'+n,i.product)}</td><td>${sel('pack','pk'+n,i.pack)}</td><td>${sel('pallet','pl'+n,i.pallet)}</td>
-    <td><input id="ct${n}" type="number" value="${i.cartons ?? ''}" oninput="calc(${n})"></td><td><input id="kg${n}" type="number" value="${i.kg ?? ''}" oninput="calc(${n})"></td>
-    <td><input id="tn${n}" type="number" value="${i.tons ?? ''}" readonly></td><td><input id="pc${n}" type="number" value="${i.price ?? ''}"></td>
-    <td><button class="s d" onclick="this.closest('tr').remove()">x</button></td></tr>`;
+  const n = ++itemN, I = (id, v, t = 'number', ex = '') => `<input id="${id}${n}" type="${t}" step="any" value="${esc(v ?? '')}" ${ex}>`;
+  return `<tr data-r="${n}"><td>${sel('product','pr'+n,i.product)}</td><td>${I('ds', i.desc, 'text')}</td><td>${sel('pack','pk'+n,i.pack)}</td><td>${sel('pallet','pl'+n,i.pallet)}</td>
+    <td>${I('ct', i.cartons, 'number', `oninput="calc(${n})"`)}</td><td>${I('kg', i.kg, 'number', `oninput="calc(${n})"`)}</td><td>${I('tr', i.tare ?? 0.5, 'number', 'oninput="totals()"')}</td>
+    <td>${I('tn', i.tons, 'number', 'readonly')}</td><td>${I('pc', i.price, 'number', 'oninput="totals()"')}</td><td><button class="s d" onclick="this.closest('tr').remove();totals()">x</button></td></tr>`;
 }
-function calc(n) { $('tn' + n).value = (($('ct' + n).value || 0) * ($('kg' + n).value || 0) / 1000) || ''; }
+function calc(n) { $('tn' + n).value = (($('ct' + n).value || 0) * ($('kg' + n).value || 0) / 1000) || ''; totals(); }
+const commOf = (i, t) => i.commMode === 'percent' ? t * Number(i.commValue || 0) / 100 : i.commMode === 'fixed' ? Number(i.commValue || 0) : 0;
+function totals() {
+  let t = 0, net = 0, gross = 0;
+  document.querySelectorAll('#items tr').forEach(r => { const n = r.dataset.r, ct = +$('ct'+n).value || 0, kg = +$('kg'+n).value || 0; t += ct * kg / 1000 * (+$('pc'+n).value || 0); net += ct * kg; gross += ct * (kg + (+$('tr'+n).value || 0)); });
+  const c = $('currency').value, rt = +$('rate').value || 0, ru = +$('rateUSD').value || 0, com = commOf({commMode: $('commMode').value, commValue: $('commValue').value}, t);
+  $('tt').innerHTML = `Total: <b>${num(t)} ${c}</b>${c === 'EUR' ? ` | USD: <b>${num(t * ru)}</b>` : ''} | EGP: <b>${num(t * rt)}</b>${com ? ` | Commission: <b>${num(com)} ${c}</b> (${num(com * rt)} EGP)` : ''} | Net ${num(net)} kg / Gross ${num(gross)} kg`;
+}
+async function setRates() {
+  const c = $('currency').value, d = $('date').value; $('wU').style.display = c === 'EUR' ? '' : 'none';
+  $('rate').value = (await api('rate', {currency: c, date: d})).rate.toFixed(4);
+  $('rateUSD').value = c === 'EUR' ? (await api('rate', {currency: 'EUR', to: 'USD', date: d})).rate.toFixed(4) : '';
+  totals();
+}
 function addItem() { $('items').insertAdjacentHTML('beforeend', itemRow()); }
 
 async function invoiceForm(inv = {}, items = []) {
   if (!can('inv_add') && !inv.invNo) return $('main').innerHTML = '<div class="box">You do not have permission to add invoices</div>';
-  itemN = 0;
-  $('main').innerHTML = `<div class="box"><h3>${inv.invNo ? 'Edit invoice ' + esc(inv.invNo) : 'New invoice'}</h3><div class="g">
+  itemN = 0; const nw = !inv.invNo, sl = (v, o) => o.map(x => `<option value="${x[0]}" ${x[0] == v ? 'selected' : ''}>${x[1]}</option>`).join('');
+  $('main').innerHTML = `<div class="box"><h3>${nw ? 'New invoice' : 'Edit invoice ' + esc(inv.invNo)}</h3><div class="g">
     ${inp('invNo','Invoice no.', inv.invNo)}${inp('date','Date', inv.date || new Date().toISOString().slice(0,10),'date')}
-    ${inp('customer','Customer name', inv.customer)}${f('Country', sel('country','country',inv.country))}${inp('phone','Phone', inv.phone)}${inp('email','Email', inv.email,'email')}
-    ${f('Incoterm', sel('incoterm','incoterm',inv.incoterm))}${f('Invoice currency', sel('currency','currency',inv.currency || 'USD'))}
-    ${f('Exchange rate (EGP)', `<input id="rate" type="number" step="0.0001" value="${inv.rate ?? ''}">`)}
+    ${inp('customer','Buyer (company name)', inv.customer)}${inp('buyerTaxId','Buyer register / tax no.', inv.buyerTaxId)}${inp('buyerAddress','Buyer address', inv.buyerAddress)}
+    ${f('Country', sel('country','country',inv.country))}${inp('phone','Phone', inv.phone)}${inp('email','Email', inv.email,'email')}
+    ${f('Term of shipping (Incoterm)', sel('incoterm','incoterm',inv.incoterm))}${f('Invoice currency', sel('currency','currency',inv.currency || 'USD'))}
+    ${f('Rate: EGP per 1 unit', `<input id="rate" type="number" step="any" value="${inv.rate ?? ''}">`)}
+    <div id="wU">${f('EUR to USD rate', `<input id="rateUSD" type="number" step="any" value="${inv.rateUSD ?? ''}">`)}</div>
+    ${inp('shippedBy','Shipped by', inv.shippedBy ?? 'Sea Container')}${inp('paymentTerms','Payment term', inv.paymentTerms ?? '10% Advanced, on proforma invoice. 90% CAD, one week before arrival')}
+    ${inp('loadPlan','Planned loading date (text)', inv.loadPlan)}${inp('hsCode','Custom code of product', inv.hsCode)}${inp('temperature','Temperature conditions', inv.temperature ?? '-21 C')}
     ${f('Loading port', sel('portLoad','portLoad',inv.portLoad))}${f('Destination port', sel('portDest','portDest',inv.portDest))}
     ${inp('loadDate','Loading date', inv.loadDate,'date')}${inp('departDate','Departure date', inv.departDate,'date')}${inp('arriveDate','Arrival date', inv.arriveDate,'date')}
     ${inp('booking','Booking no.', inv.booking)}${f('Shipping line', sel('line','line',inv.line))}${inp('bl','BL no.', inv.bl)}${inp('container','Container no.', inv.container)}
+    ${f('Commission', `<select id="commMode">${sl(inv.commMode || '', [['','None'],['percent','% of invoice'],['fixed','Fixed amount']])}</select>`)}${inp('commValue','Commission value (% or amount)', inv.commValue,'number')}${inp('commTo','Commission paid to', inv.commTo)}
   </div></div>
-  <div class="box tw"><h3>Products</h3><table><thead><tr><th>Product</th><th>Packing</th><th>Pallets</th><th>Cartons</th><th>Kg/carton</th><th>Tons</th><th>Price</th><th></th></tr></thead>
-    <tbody id="items">${(items.length ? items : [{}]).map(itemRow).join('')}</tbody></table><br><button class="s" onclick="addItem()">+ Item</button></div>
-  <button class="p" onclick="saveInvoice(${!!inv.invNo})">Save invoice</button>`;
-  const setRate = async () => { if (inv.rate && $('currency').dataset.t !== '1') return; $('rate').value = (await api('rate', {currency: $('currency').value})).rate.toFixed(4); };
-  $('currency').onchange = () => { $('currency').dataset.t = '1'; setRate(); };
-  if (!inv.invNo) setRate();
+  <div class="box tw"><h3>Items</h3><table><thead><tr><th>Product</th><th>Description</th><th>Packing</th><th>Pallets</th><th>Cartons</th><th>Kg/carton</th><th>Tare kg/carton</th><th>Tons</th><th>Price/ton</th><th></th></tr></thead>
+    <tbody id="items">${(items.length ? items : [{}]).map(itemRow).join('')}</tbody></table><br><button class="s" onclick="addItem()">+ Item</button><div class="tot" id="tt"></div></div>
+  <button class="p" onclick="saveInvoice(${!nw})">Save invoice</button>`;
+  $('date').onchange = $('currency').onchange = setRates;
+  ['rate','rateUSD','commMode','commValue'].forEach(i => $(i).oninput = totals);
+  $('wU').style.display = $('currency').value === 'EUR' ? '' : 'none'; totals(); if (nw) setRates();
 }
 async function saveInvoice(edit) {
   const g = id => $(id).value, invoice = {};
-  ['invNo','date','customer','country','phone','email','incoterm','currency','rate','portLoad','portDest','loadDate','departDate','arriveDate','booking','line','bl','container'].forEach(k => invoice[k] = g(k));
-  if (!invoice.invNo || !invoice.customer) return toast('Enter the invoice number and customer name', true);
+  ['invNo','date','customer','country','phone','email','incoterm','currency','rate','rateUSD','portLoad','portDest','loadDate','departDate','arriveDate','booking','line','bl','container','buyerAddress','buyerTaxId','shippedBy','paymentTerms','hsCode','temperature','loadPlan','commMode','commValue','commTo'].forEach(k => invoice[k] = g(k));
+  if (!invoice.invNo || !invoice.customer) return toast('Enter the invoice number and buyer name', true);
   if (!edit && S.invoices && S.invoices.some(i => String(i.invNo) === invoice.invNo)) return toast('This invoice number already exists', true);
   const items = [...document.querySelectorAll('#items tr')].map(tr => { const n = tr.dataset.r;
-    return {product: g('pr'+n), pack: g('pk'+n), pallet: g('pl'+n), cartons: g('ct'+n), kg: g('kg'+n), tons: g('tn'+n), price: g('pc'+n)}; }).filter(i => i.product || i.cartons);
-  await api('saveInvoice', {invoice, items}); toast('Saved'); go('detail', invoice.invNo);
+    return {product: g('pr'+n), desc: g('ds'+n), pack: g('pk'+n), pallet: g('pl'+n), cartons: g('ct'+n), kg: g('kg'+n), tare: g('tr'+n), tons: g('tn'+n), price: g('pc'+n)}; }).filter(i => i.product || i.cartons);
+  await api('saveInvoice', {invoice, items});
+  if (S.invoices) { const k = S.invoices.findIndex(i => String(i.invNo) === invoice.invNo); if (k > -1) S.invoices[k] = {...S.invoices[k], ...invoice}; else S.invoices.unshift({...invoice, expEGP: 0}); }
+  toast('Saved'); go('detail', invoice.invNo);
 }
 
 // ---------- Invoice details & expenses ----------
@@ -174,9 +195,9 @@ async function detailView() {
   $('main').innerHTML = `<div class="box"><div class="row"><h3 style="flex:1">Invoice ${esc(inv.invNo)} - ${esc(inv.customer)} (${esc(inv.country)})</h3>
     ${can('inv_edit') ? '<button class="s" id="ed">Edit</button>' : ''}<button class="s" onclick="go(\'invoices\')">Back</button></div>
     <div>${esc(inv.incoterm)} | ${esc(inv.currency)} @ ${esc(inv.rate)} | ${esc(inv.portLoad)} ← ${esc(inv.portDest)} | ${esc(inv.line)} | BL ${esc(inv.bl)} | Container ${esc(inv.container)}</div></div>
-    <div class="box tw"><h3>Products</h3><table><thead><tr><th>Product</th><th>Packing</th><th>Pallets</th><th>Cartons</th><th>Kg</th><th>Tons</th><th>Price</th></tr></thead><tbody>
+    <div class="box tw"><h3>Products</h3><table><thead><tr><th>Product</th><th>Packing</th><th>Pallets</th><th>Cartons</th><th>Kg</th><th>Tons</th><th>Price/ton</th></tr></thead><tbody>
     ${d.items.map(i => `<tr><td>${esc(i.product)}</td><td>${esc(i.pack)}</td><td>${esc(i.pallet)}</td><td>${num(i.cartons)}</td><td>${num(i.kg)}</td><td>${num(i.tons)}</td><td>${num(i.price)}</td></tr>`).join('')}</tbody></table>
-    <div class="tot"><span>Invoice total: ${num(rev)} ${esc(inv.currency)}</span></div></div>
+    <div class="tot"><span>Invoice total: ${num(rev)} ${esc(inv.currency)}</span>${inv.currency === 'EUR' ? `<span>= ${num(rev * inv.rateUSD)} USD</span>` : ''}<span>= ${num(rev * inv.rate)} EGP</span>${inv.commMode ? `<span>Commission: ${num(commOf(inv, rev))} ${esc(inv.currency)} to ${esc(inv.commTo)}</span>` : ''}</div></div>
     ${can('exp_view') ? `<div class="box tw"><h3>Expenses</h3><table><thead><tr><th>Date</th><th>Type</th><th>Vendor</th><th>Currency</th><th>In currency</th><th>Exchange rate</th><th>In EGP</th><th>Note</th><th></th></tr></thead><tbody>
     ${d.expenses.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.type)}</td><td>${esc(e.vendor)}</td><td>${esc(e.currency)}</td><td>${num(e.amountFC)}</td><td>${esc(e.rate)}</td><td>${num(e.amountEGP)}</td><td>${esc(e.note)}</td>
     <td>${can('exp_edit') ? `<button class="s d" onclick="delExp('${e.id}')">Delete</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9">No expenses</td></tr>'}</tbody></table>
@@ -185,8 +206,10 @@ async function detailView() {
     ${inp('xd','Date', new Date().toISOString().slice(0,10),'date')}${f('Expense type', sel('expType','xt'))}${f('Vendor', sel('vendor','xv'))}${f('Currency', sel('currency','xc', inv.currency))}
     ${f('Exchange rate', '<input id="xr" type="number" step="0.0001" oninput="xcalc(\'r\')">')}${f('Amount in currency', '<input id="xf" type="number" step="0.01" oninput="xcalc(\'f\')">')}${f('Amount in EGP', '<input id="xe" type="number" step="0.01" oninput="xcalc(\'e\')">')}${inp('xn','Note')}
     </div><br><button class="p" onclick="saveExp()">Save expense</button></div>` : ''}` : ''}`;
+  S.dd = d; S.rev = rev; paymentsBox(d, inv, rev);
+  if ($('xd')) $('xd').onchange = async () => { $('xr').value = (await api('rate', {currency: $('xc').value, date: $('xd').value})).rate.toFixed(4); xcalc('r'); };
   if ($('ed')) $('ed').onclick = () => invoiceForm(inv, d.items);
-  if ($('xc')) { $('xr').value = inv.currency === $('xc').value ? inv.rate : ''; $('xc').onchange = async () => { $('xr').value = (await api('rate', {currency: $('xc').value})).rate.toFixed(4); xcalc('r'); }; }
+  if ($('xc')) { $('xr').value = inv.currency === $('xc').value ? inv.rate : ''; $('xc').onchange = async () => { $('xr').value = (await api('rate', {currency: $('xc').value, date: $('xd').value})).rate.toFixed(4); xcalc('r'); }; }
 }
 function xcalc(src) { const r = +$('xr').value, fc = +$('xf').value, e = +$('xe').value;
   if (src === 'e' && r) $('xf').value = (e / r).toFixed(2); else if (src !== 'e' && r) $('xe').value = (fc * r).toFixed(2); }
@@ -196,6 +219,83 @@ async function saveExp() {
   await api('saveExpense', {expense: x}); toast('Saved'); detailView();
 }
 async function delExp(id) { if (confirm('Delete this expense?')) { await api('delExpense', {id}); detailView(); } }
+
+// ---------- Payments, print, reports ----------
+function paymentsBox(d, inv, rev) {
+  if (!can('pay_view')) return;
+  const ps = d.payments || [], paid = ps.reduce((a, p) => a + Number(p.amount || 0), 0), c = esc(inv.currency);
+  $('main').insertAdjacentHTML('beforeend', `<div class="box tw"><h3>Customer payments</h3><table><thead><tr><th>Date</th><th>Amount (${c})</th><th>Method</th><th>Note</th><th></th></tr></thead><tbody>
+    ${ps.map(p => `<tr><td>${esc(p.date)}</td><td>${num(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.note)}</td><td>${can('pay_edit') ? `<button class="s d" onclick="delPay('${p.id}')">Delete</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5">No payments yet</td></tr>'}</tbody></table>
+    <div class="tot"><span>Invoice total: ${num(rev)} ${c}</span><span>Paid: ${num(paid)} ${c}</span><span>Balance: ${num(rev - paid)} ${c}</span></div>
+    ${can('pay_add') ? `<div class="g" style="margin-top:12px">${inp('pd','Date', new Date().toISOString().slice(0,10),'date')}${inp('pa','Amount ('+inv.currency+')','','number')}${f('Method', sel('payMethod','pm'))}${inp('pn','Note')}</div><br><button class="p" onclick="savePay()">Save payment</button>` : ''}</div>`);
+  const r = $('main').querySelector('.row'); if (r) r.insertAdjacentHTML('afterbegin', '<button class="s" onclick="printInvoice()">Print / PDF</button>');
+}
+async function savePay() {
+  if (!$('pa').value) return toast('Enter the amount', true);
+  await api('savePayment', {payment: {invNo: S.cur.invNo, date: $('pd').value, amount: $('pa').value, method: $('pm').value, note: $('pn').value}}); toast('Saved'); detailView();
+}
+async function delPay(id) { if (confirm('Delete this payment?')) { await api('delPayment', {id}); detailView(); } }
+function words(n) {
+  const a = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'], b = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const h = x => x < 20 ? a[x] : x < 100 ? b[Math.floor(x / 10)] + (x % 10 ? '-' + a[x % 10] : '') : a[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' + h(x % 100) : '');
+  const cents = Math.round((n % 1) * 100); n = Math.floor(n); if (!n) return 'Zero';
+  let o = '', u = ['', ' Thousand', ' Million'], i = 0; while (n > 0) { const x = n % 1000; if (x) o = h(x) + u[i] + (o ? ' ' + o : ''); n = Math.floor(n / 1000); i++; }
+  return o + (cents ? ' and ' + cents + '/100' : '');
+}
+async function printInvoice() {
+  const w = window.open('', '_blank'); const i = S.cur, d = S.dd, st = S.settings || (S.settings = (await api('settings')).settings);
+  const sym = {USD: '$', EUR: '€'}[i.currency] || i.currency, base = location.href.replace(/[^/]*$/, ''), dt = String(i.date).split('-').reverse().join('/ ');
+  const L = d.items.map(x => ({...x, amt: x.tons * x.price})), tot = L.reduce((a, x) => a + x.amt, 0), ct = L.reduce((a, x) => a + Number(x.cartons || 0), 0), tn = L.reduce((a, x) => a + Number(x.tons || 0), 0);
+  const net = L.reduce((a, x) => a + x.cartons * x.kg, 0), gross = L.reduce((a, x) => a + x.cartons * (Number(x.kg) + Number(x.tare || 0)), 0);
+  const r = (k, v, k2, v2) => `<tr><td class="k">${k}</td><td>${v ?? ''}</td>${k2 !== undefined ? `<td class="k2"><b>${k2}</b></td><td>${v2 ?? ''}</td>` : ''}</tr>`;
+  w.document.write(`<html><head><title>Invoice ${esc(i.invNo)}</title><style>
+  body{font-family:Arial,sans-serif;margin:28px;font-size:13px;color:#000}table{width:100%;border-collapse:collapse;margin-bottom:0}td,th{border:1px solid #7ab648;padding:6px 8px;vertical-align:top}th{background:#dcefd3}
+  .k{font-weight:bold;width:17%}.k2{width:24%}.c{text-align:center}.nb td{border:0}.w{width:40%;margin-top:18px}</style></head><body>
+  <img src="${base}logo.png" height="80"><div style="margin:6px 0 14px"><b>Invoice NO: ${esc(i.invNo)}</b><br><b>Date: ${esc(dt)}</b></div>
+  <table><tr><th style="width:17%">ITEM</th><th>SELLER</th><th>BUYER</th></tr>
+  <tr><td class="k">Company name:</td><td>${esc(st.name)}</td><td>${esc(i.customer)}</td></tr>
+  <tr><td class="k">Business register NO:</td><td>${esc(st.regNo)}</td><td>${esc(i.buyerTaxId)}</td></tr>
+  <tr><td class="k">Address:</td><td>${esc(st.address)}</td><td>${esc(i.buyerAddress)}${i.country ? '<br>' + esc(i.country) : ''}</td></tr>
+  <tr><td class="k">Bank Name:</td><td>${esc(st.bank)}</td><td rowspan="4"></td></tr><tr><td class="k">Branch:</td><td>${esc(st.branch)}</td></tr>
+  <tr><td class="k">Account NO:</td><td>${esc(st.account)}</td></tr><tr><td class="k">Swift Code:</td><td>${esc(st.swift)}</td></tr>
+  <tr><td class="k">IBAN:</td><td colspan="2">${esc(st.iban)}</td></tr></table>
+  <table>${r('Shipped by:', esc(i.shippedBy), 'Planned loading date', esc(i.loadPlan || i.loadDate))}${r('Payment term:', esc(i.paymentTerms), 'Custom code of product:', esc(i.hsCode))}${r('Term of shipping:', esc(i.incoterm), 'Destination Port:', esc(i.portDest))}
+  <tr><td></td><td></td><td class="k2"><b>Temperature conditions:</b></td><td>${esc(i.temperature)}</td></tr></table>
+  <table class="c"><tr><th>Product</th><th>Cartons No.</th><th>Quantity in Tons</th><th>Price per ton</th><th>Total Price</th></tr>
+  ${L.map(x => `<tr><td style="text-align:left">${esc(x.desc || x.product)}</td><td>${num(x.cartons)}</td><td>${num(x.tons)}</td><td>${num(x.price)} ${sym}</td><td>${num(x.amt)} ${sym}</td></tr>`).join('')}
+  <tr><td style="text-align:left"><b>Total: 1 Container</b></td><td>${num(ct)}</td><td>${num(tn)}</td><td>N.A.</td><td>${num(tot)} ${sym}</td></tr>
+  <tr><td colspan="5" style="text-align:left"><b>Total in ${esc(i.currency)}: ${words(tot)} ${i.currency === 'EUR' ? 'euros' : i.currency === 'USD' ? 'dollars' : esc(i.currency)}.</b></td></tr></table>
+  <table class="w"><tr><td><b>Total Net Weight</b></td><td><b>${num(net)} kg</b></td></tr><tr><td><b>Total Gross Weight</b></td><td><b>${num(gross)} kg</b></td></tr></table>
+  <script>window.onload=()=>setTimeout(()=>print(),500)<\/script></body></html>`); w.document.close();
+}
+async function reportsView() {
+  const R = await api('report'), cvt = (e, inv) => e.currency === inv.currency ? Number(e.amountFC) : Number(e.amountEGP) / Number(inv.rate || 1);
+  $('main').innerHTML = `<div class="box noprint"><div class="g">${inp('rf','From date','','date')}${inp('rt','To date','','date')}</div><br><button class="p" onclick="window.print()">Print report</button></div><div id="rep"></div>`;
+  const draw = () => {
+    const a = $('rf').value, b = $('rt').value, inv = R.invoices.filter(i => (!a || i.date >= a) && (!b || i.date <= b));
+    const calc = i => { const val = R.items.filter(x => String(x.invNo) === String(i.invNo)).reduce((s, x) => s + x.tons * x.price, 0),
+      ex = R.expenses.filter(x => String(x.invNo) === String(i.invNo)), pay = R.payments.filter(x => String(x.invNo) === String(i.invNo)).reduce((s, x) => s + Number(x.amount), 0);
+      const egp = ex.reduce((s, e) => s + Number(e.amountEGP || 0), 0), fc = ex.reduce((s, e) => s + cvt(e, i), 0); return {i, val, egp, fc, pay, ex, com: commOf(i, val)}; };
+    const rows = inv.map(calc);
+    const t1 = rows.map(r => `<tr><td>${esc(r.i.invNo)}</td><td>${esc(r.i.date)}</td><td>${esc(r.i.customer)}</td><td>${esc(r.i.currency)}</td><td>${num(r.val)}</td><td>${num(r.egp)}</td><td>${num(r.fc)}</td><td>${num(r.com)}</td><td>${num(r.val - r.fc - r.com)}</td><td>${num(r.pay)}</td><td>${num(r.val - r.pay)}</td></tr>`).join('');
+    const cu = {}; rows.forEach(r => { const k = r.i.customer + '|' + r.i.currency; cu[k] = cu[k] || {n: r.i.customer, c: r.i.currency, v: 0, p: 0}; cu[k].v += r.val; cu[k].p += r.pay; });
+    const ve = {}; rows.forEach(r => r.ex.forEach(e => { const k = (e.vendor || '(none)') + '|' + e.type; ve[k] = ve[k] || {v: e.vendor || '(none)', t: e.type, egp: 0}; ve[k].egp += Number(e.amountEGP || 0); }));
+    $('rep').innerHTML = `<div class="box tw"><h3>Invoice summary</h3><table><thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Cur.</th><th>Invoice total</th><th>Expenses (EGP)</th><th>Expenses (inv. cur.)</th><th>Commission</th><th>Margin (inv. cur.)</th><th>Paid</th><th>Balance</th></tr></thead><tbody>${t1 || '<tr><td colspan="11">No data</td></tr>'}</tbody></table></div>
+    <div class="box tw"><h3>Customer statement</h3><table><thead><tr><th>Customer</th><th>Cur.</th><th>Invoiced</th><th>Paid</th><th>Balance</th></tr></thead><tbody>${Object.values(cu).map(x => `<tr><td>${esc(x.n)}</td><td>${esc(x.c)}</td><td>${num(x.v)}</td><td>${num(x.p)}</td><td>${num(x.v - x.p)}</td></tr>`).join('') || '<tr><td colspan="5">No data</td></tr>'}</tbody></table></div>
+    <div class="box tw"><h3>Expenses by vendor</h3><table><thead><tr><th>Vendor</th><th>Type</th><th>Total (EGP)</th></tr></thead><tbody>${Object.values(ve).map(x => `<tr><td>${esc(x.v)}</td><td>${esc(x.t)}</td><td>${num(x.egp)}</td></tr>`).join('') || '<tr><td colspan="3">No data</td></tr>'}</tbody></table></div>`; };
+  $('rf').onchange = $('rt').onchange = draw; draw();
+}
+
+// ---------- Company (seller details on printed invoices) ----------
+async function companyView() {
+  S.settings = (await api('settings')).settings;
+  const F = [['name','Company name'],['regNo','Business register no.'],['address','Address'],['bank','Bank name'],['branch','Branch'],['account','Account no.'],['swift','Swift code'],['iban','IBAN']];
+  $('main').innerHTML = `<div class="box"><h3>Seller details (printed on invoices)</h3><div class="g">${F.map(x => inp('cs_' + x[0], x[1], S.settings[x[0]])).join('')}</div><br><button class="p" onclick="saveCompany()">Save</button></div>`;
+}
+async function saveCompany() {
+  const o = {}; ['name','regNo','address','bank','branch','account','swift','iban'].forEach(k => o[k] = $('cs_' + k).value);
+  await api('saveSettings', {settings: o}); S.settings = o; toast('Saved');
+}
 
 // ---------- Users ----------
 async function usersView() {
@@ -226,7 +326,7 @@ async function delList(row) { if (confirm('Delete this item?')) { await api('del
 // ---------- Start ----------
 (async () => {
   const s = sessionStorage.getItem('fz');
-  if (s) { try { const o = JSON.parse(s); S.token = o.t; S.user = o.u; await loadLists(); return shell(); } catch (e) { sessionStorage.clear(); } }
+  if (s) { try { const o = JSON.parse(s); S.token = o.t; S.user = o.u; shell(); loadLists().then(() => { if (S.tab === 'invoices') shell(); }); return; } catch (e) { sessionStorage.clear(); } }
   loginView();
 })();
 </script>
