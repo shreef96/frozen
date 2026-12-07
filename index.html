@@ -158,7 +158,7 @@ async function invoiceForm(inv = {}, items = []) {
     ${f('Term of shipping (Incoterm)', sel('incoterm','incoterm',inv.incoterm))}${f('Invoice currency', sel('currency','currency',inv.currency || 'USD'))}
     ${f('Rate: EGP per 1 unit', `<input id="rate" type="number" step="any" value="${inv.rate ?? ''}">`)}
     <div id="wU">${f('EUR to USD rate', `<input id="rateUSD" type="number" step="any" value="${inv.rateUSD ?? ''}">`)}</div>
-    ${inp('shippedBy','Shipped by', inv.shippedBy ?? 'Sea Container')}${inp('paymentTerms','Payment term', inv.paymentTerms ?? '10% Advanced, on proforma invoice. 90% CAD, one week before arrival')}
+    ${inp('shippedBy','Shipped by', inv.shippedBy ?? 'Sea Container')}${inp('paymentTerms','Payment term', inv.paymentTerms ?? '')}
     ${inp('loadPlan','Planned loading date (text)', inv.loadPlan)}${inp('hsCode','Custom code of product', inv.hsCode)}${inp('temperature','Temperature conditions', inv.temperature ?? '-21 C')}
     ${f('Loading port', sel('portLoad','portLoad',inv.portLoad))}${f('Destination port', sel('portDest','portDest',inv.portDest))}
     ${inp('loadDate','Loading date', inv.loadDate,'date')}${inp('departDate','Departure date', inv.departDate,'date')}${inp('arriveDate','Arrival date', inv.arriveDate,'date')}
