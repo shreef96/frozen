@@ -50,6 +50,7 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--ice)}
 .chk{display:inline-flex;gap:4px;align-items:center;margin-right:10px;font-size:13px}
 .chk input{width:auto}
 @media print{header,.noprint,#msg,button{display:none!important}body{background:#fff}.box{border:0;padding:0}}
+[dir=rtl] .pw button{right:auto;left:8px}
 </style>
 </head>
 <body>
@@ -87,7 +88,7 @@ function loginView() {
     <div class="fld"><label for="u">Username</label><input id="u" autocomplete="username" autofocus></div>
     <div class="fld"><label for="p">Password</label><div class="pw"><input id="p" type="password" autocomplete="current-password"><button type="button" id="sp">Show</button></div></div>
     <div class="err" id="le"></div><button class="p go" id="lb">Sign in</button>
-    <div class="ft">Frozen for Agricultural Investment &middot; www.frozzengarden.com</div></div></div>`;
+    <div style="text-align:center;margin-top:14px"><button class="s" onclick="toggleLang()">${LANG === 'ar' ? 'English' : 'العربية'}</button></div><div class="ft">Frozen for Agricultural Investment &middot; www.frozzengarden.com</div></div></div>`;
   $('sp').onclick = () => { const t = $('p').type === 'password'; $('p').type = t ? 'text' : 'password'; $('sp').textContent = t ? 'Hide' : 'Show'; };
   ['u','p'].forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') login(); }));
   $('lb').onclick = login;
@@ -108,7 +109,7 @@ function shell() {
   if (can('rep_view')) tabs.push(['reports','Reports']);
   if (S.user.perms.includes('admin')) tabs.push(['users','Users'], ['lists','Lists'], ['company','Company']);
   $('app').innerHTML = `<header>${LOGO}<b>FROZEN</b><nav>${tabs.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav>
-    <span>${esc(S.user.name)}</span><button class="s" onclick="logout()">Sign out</button></header><main id="main"></main>`;
+    <span>${esc(S.user.name)}</span><button class="s" onclick="chPw()">Password</button><button class="s" onclick="toggleLang()">${LANG === 'ar' ? 'English' : 'العربية'}</button><button class="s" onclick="logout()">Sign out</button></header><main id="main"></main>`;
   ({invoices: invoicesView, new: () => invoiceForm(), users: usersView, lists: listsView, detail: detailView, reports: reportsView, company: companyView})[S.tab]();
 }
 function go(t, inv) { S.tab = t; if (inv !== undefined) S.inv = inv; shell(); }
@@ -193,7 +194,7 @@ async function detailView() {
   const totE = d.expenses.reduce((a, e) => a + Number(e.amountEGP || 0), 0), totI = d.expenses.reduce((a, e) => a + toInv(e), 0);
   const rev = d.items.reduce((a, i) => a + Number(i.tons || 0) * Number(i.price || 0), 0);
   $('main').innerHTML = `<div class="box"><div class="row"><h3 style="flex:1">Invoice ${esc(inv.invNo)} - ${esc(inv.customer)} (${esc(inv.country)})</h3>
-    ${can('inv_edit') ? '<button class="s" id="ed">Edit</button>' : ''}<button class="s" onclick="go(\'invoices\')">Back</button></div>
+    ${can('inv_edit') ? '<button class="s" id="ed">Edit</button>' : ''}${can('inv_add') ? '<button class="s" id="dup">Duplicate</button>' : ''}<button class="s" onclick="go(\'invoices\')">Back</button></div>
     <div>${esc(inv.incoterm)} | ${esc(inv.currency)} @ ${esc(inv.rate)} | ${esc(inv.portLoad)} ← ${esc(inv.portDest)} | ${esc(inv.line)} | BL ${esc(inv.bl)} | Container ${esc(inv.container)}</div></div>
     <div class="box tw"><h3>Products</h3><table><thead><tr><th>Product</th><th>Packing</th><th>Pallets</th><th>Cartons</th><th>Kg</th><th>Tons</th><th>Price/ton</th></tr></thead><tbody>
     ${d.items.map(i => `<tr><td>${esc(i.product)}</td><td>${esc(i.pack)}</td><td>${esc(i.pallet)}</td><td>${num(i.cartons)}</td><td>${num(i.kg)}</td><td>${num(i.tons)}</td><td>${num(i.price)}</td></tr>`).join('')}</tbody></table>
@@ -208,6 +209,7 @@ async function detailView() {
     </div><br><button class="p" onclick="saveExp()">Save expense</button></div>` : ''}` : ''}`;
   S.dd = d; S.rev = rev; paymentsBox(d, inv, rev);
   if ($('xd')) $('xd').onchange = async () => { $('xr').value = (await api('rate', {currency: $('xc').value, date: $('xd').value})).rate.toFixed(4); xcalc('r'); };
+  if ($('dup')) $('dup').onclick = () => invoiceForm({...inv, invNo: '', date: '', loadDate: '', departDate: '', arriveDate: '', booking: '', bl: '', container: '', loadPlan: ''}, d.items);
   if ($('ed')) $('ed').onclick = () => invoiceForm(inv, d.items);
   if ($('xc')) { $('xr').value = inv.currency === $('xc').value ? inv.rate : ''; $('xc').onchange = async () => { $('xr').value = (await api('rate', {currency: $('xc').value, date: $('xd').value})).rate.toFixed(4); xcalc('r'); }; }
 }
@@ -322,6 +324,28 @@ async function listsView() {
 }
 async function addList(t) { const v = $('a_' + t).value.trim(); if (!v) return; await api('addList', {type: t, value: v}); listsView(); }
 async function delList(row) { if (confirm('Delete this item?')) { await api('delList', {row}); listsView(); } }
+
+
+// ---------- Language (Arabic / English) ----------
+let LANG = localStorage.getItem('fzLang') || 'en';
+const AR = {"Sign in": "تسجيل الدخول", "Welcome back": "مرحباً بعودتك", "Sign in to the Frozen export system": "سجّل دخولك إلى نظام Frozen للتصدير", "Username": "اسم المستخدم", "Password": "كلمة المرور", "Show": "إظهار", "Hide": "إخفاء", "Signing in...": "جارٍ الدخول...", "Sign out": "خروج", "Invoices": "الفواتير", "New invoice": "فاتورة جديدة", "Reports": "التقارير", "Users": "المستخدمين", "Lists": "القوائم", "Company": "الشركة", "Loading...": "جارٍ التحميل...", "No invoices": "لا توجد فواتير", "Search anything: no., customer, BL, container, product...": "ابحث بأي شيء: رقم، عميل، BL، حاوية، صنف...", "No.": "رقم", "Date": "التاريخ", "Customer": "العميل", "Country": "الدولة", "Currency": "العملة", "Container": "الحاوية", "Total": "الإجمالي", "Commission": "العمولة", "Expenses (EGP)": "المصروفات (ج.م)", "Invoice no.": "رقم الفاتورة", "Buyer (company name)": "المشتري (اسم الشركة)", "Buyer register / tax no.": "السجل التجاري / الرقم الضريبي", "Buyer address": "عنوان المشتري", "Phone": "التليفون", "Email": "الإيميل", "Term of shipping (Incoterm)": "شرط الشحن (Incoterm)", "Invoice currency": "عملة الفاتورة", "Rate: EGP per 1 unit": "السعر: جنيه لكل وحدة", "EUR to USD rate": "سعر اليورو بالدولار", "Shipped by": "طريقة الشحن", "Payment term": "شروط الدفع", "Planned loading date (text)": "موعد التحميل المخطط (نص)", "Custom code of product": "الكود الجمركي للصنف", "Temperature conditions": "درجة الحرارة", "Loading port": "ميناء التحميل", "Destination port": "ميناء الوصول", "Loading date": "تاريخ التحميل", "Departure date": "تاريخ المغادرة", "Arrival date": "تاريخ الوصول", "Booking no.": "رقم الحجز", "Shipping line": "الخط الملاحي", "BL no.": "رقم BL", "Container no.": "رقم الحاوية", "Commission value (% or amount)": "قيمة العمولة (% أو مبلغ)", "Commission paid to": "العمولة تُدفع إلى", "Commission reason / note": "سبب العمولة / ملاحظة", "None": "بدون", "% of invoice": "% من الفاتورة", "Fixed amount": "مبلغ ثابت", "Items": "الأصناف", "Product": "الصنف", "Description": "الوصف", "Packing": "العبوة", "Pallets": "التبليت", "Cartons": "الكراتين", "Kg/carton": "كجم/كرتونة", "Tare kg/carton": "وزن الكرتونة الفارغة", "Tons": "طن", "Price/ton": "سعر الطن", "+ Item": "+ صنف", "Save invoice": "حفظ الفاتورة", "Back": "رجوع", "Edit": "تعديل", "Duplicate": "نسخ", "Print / PDF": "طباعة / PDF", "Expenses": "المصروفات", "Type": "النوع", "Vendor": "الشركة", "In currency": "بالعملة", "Exchange rate": "سعر الصرف", "In EGP": "بالجنيه", "Note": "ملاحظة", "Delete": "حذف", "No expenses": "لا توجد مصروفات", "Add expense (a vendor can have several payments)": "إضافة مصروف (الشركة ممكن يكون لها أكتر من دفعة)", "Expense type": "نوع المصروف", "Amount in currency": "المبلغ بالعملة", "Amount in EGP": "المبلغ بالجنيه", "Save expense": "حفظ المصروف", "Customer payments": "دفعات العميل", "Method": "الطريقة", "No payments yet": "لا توجد دفعات", "Save payment": "حفظ الدفعة", "Amount": "المبلغ", "From date": "من تاريخ", "To date": "إلى تاريخ", "Print report": "طباعة التقرير", "Invoice summary": "ملخص الفواتير", "Customer statement": "كشف حساب العملاء", "Expenses by vendor": "المصروفات حسب الشركة", "Expenses (inv. cur.)": "المصروفات (بعملة الفاتورة)", "Margin (inv. cur.)": "الهامش (بعملة الفاتورة)", "Paid": "المدفوع", "Balance": "المتبقي", "Invoiced": "المفوتر", "Invoice total": "إجمالي الفاتورة", "Total (EGP)": "الإجمالي (ج.م)", "No data": "لا توجد بيانات", "Cur.": "العملة", "New user": "مستخدم جديد", "Name": "الاسم", "Add": "إضافة", "Active": "مفعّل", "Save": "حفظ", "Admin": "أدمن", "New password (optional)": "كلمة مرور جديدة (اختياري)", "Seller details (printed on invoices)": "بيانات البائع (تُطبع على الفواتير)", "Company name": "اسم الشركة", "Business register no.": "رقم السجل التجاري", "Address": "العنوان", "Bank name": "اسم البنك", "Branch": "الفرع", "Account no.": "رقم الحساب", "Swift code": "Swift", "View invoices": "عرض الفواتير", "Add invoice": "إضافة فاتورة", "Edit invoice": "تعديل فاتورة", "View expenses": "عرض المصروفات", "Edit/delete expense": "تعديل/حذف مصروف", "View payments": "عرض الدفعات", "Add payment": "إضافة دفعة", "Delete payment": "حذف دفعة", "View reports": "عرض التقارير", "Payment methods": "طرق الدفع", "Countries": "الدول", "Products": "الأصناف", "Packing type": "نوع العبوة", "Loading ports": "موانئ التحميل", "Destination ports": "موانئ الوصول", "Shipping lines": "الخطوط الملاحية", "Expense types": "أنواع المصروفات", "Vendors": "الشركات/الموردين", "Currencies": "العملات", "Saved": "تم الحفظ", "Enter the amount": "اكتب المبلغ", "Enter a username": "اكتب اسم المستخدم", "Enter the invoice number and buyer name": "اكتب رقم الفاتورة واسم المشتري", "This invoice number already exists": "رقم الفاتورة موجود قبل كده", "Select a type and enter the amount": "اختار النوع واكتب المبلغ", "Wrong username or password": "اسم المستخدم أو كلمة المرور غلط", "Permission denied": "مفيش صلاحية", "Session expired, please sign in again": "انتهت الجلسة، سجّل دخول تاني", "Password changed": "تم تغيير كلمة المرور"};
+const PRE = [["Invoice total:", "إجمالي الفاتورة:"], ["Total expenses:", "إجمالي المصروفات:"], ["Difference from invoice total:", "الفرق عن قيمة الفاتورة:"], ["Edit invoice ", "تعديل فاتورة "], ["Invoice ", "فاتورة "], ["Total:", "الإجمالي:"], ["Paid:", "المدفوع:"], ["Balance:", "المتبقي:"], ["Commission:", "العمولة:"], ["Amount (", "المبلغ ("]];
+const obs = new MutationObserver(() => { clearTimeout(window._tt); window._tt = setTimeout(trAll, 0); });
+function trAll() {
+  if (LANG !== 'ar') return; obs.disconnect();
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const pn = n.parentNode.nodeName; if (pn === 'SCRIPT' || pn === 'STYLE') continue; const t = n.nodeValue.trim(); if (!t) continue;
+    if (AR[t]) n.nodeValue = n.nodeValue.replace(t, AR[t]); else for (const [e, a] of PRE) if (t.startsWith(e)) { n.nodeValue = n.nodeValue.replace(e, a); break; } }
+  document.querySelectorAll('[placeholder]').forEach(el => { if (AR[el.placeholder]) el.placeholder = AR[el.placeholder]; });
+  obs.observe(document.body, {childList: true, subtree: true});
+}
+function applyLang() { document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; }
+function toggleLang() { LANG = LANG === 'ar' ? 'en' : 'ar'; localStorage.setItem('fzLang', LANG); applyLang(); S.user ? shell() : loginView(); trAll(); }
+async function chPw() {
+  const o = prompt('Current password'), n = o && prompt('New password (6+ characters)'); if (!n) return;
+  await api('changePassword', {oldPassword: o, newPassword: n}); toast('Password changed');
+}
+applyLang(); obs.observe(document.body, {childList: true, subtree: true});
 
 // ---------- Start ----------
 (async () => {
