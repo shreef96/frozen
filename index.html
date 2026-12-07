@@ -155,7 +155,7 @@ async function invoiceForm(inv = {}, items = []) {
     ${inp('invNo','Invoice no.', inv.invNo)}${inp('date','Date', inv.date || new Date().toISOString().slice(0,10),'date')}
     ${inp('customer','Buyer (company name)', inv.customer)}${inp('buyerTaxId','Buyer register / tax no.', inv.buyerTaxId)}${inp('buyerAddress','Buyer address', inv.buyerAddress)}
     ${f('Country', sel('country','country',inv.country))}${inp('phone','Phone', inv.phone)}${inp('email','Email', inv.email,'email')}
-    ${f('Term of shipping (Incoterm)', sel('incoterm','incoterm',inv.incoterm))}${f('Invoice currency', sel('currency','currency',inv.currency || 'USD'))}
+    ${f('shipping (Incoterm)', sel('incoterm','incoterm',inv.incoterm))}${f('Invoice currency', sel('currency','currency',inv.currency || 'USD'))}
     ${f('Rate: EGP per 1 unit', `<input id="rate" type="number" step="any" value="${inv.rate ?? ''}">`)}
     <div id="wU">${f('EUR to USD rate', `<input id="rateUSD" type="number" step="any" value="${inv.rateUSD ?? ''}">`)}</div>
     ${inp('shippedBy','Shipped by', inv.shippedBy ?? 'Sea Container')}${inp('paymentTerms','Payment term', inv.paymentTerms ?? '')}
