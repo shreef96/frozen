@@ -116,11 +116,11 @@ function go(t, inv) { S.tab = t; if (inv !== undefined) S.inv = inv; shell(); }
 // ---------- Invoices ----------
 async function invoicesView() {
   if (!can('inv_view')) return $('main').innerHTML = '<div class="box">You do not have permission to view invoices</div>';
-  $('main').innerHTML = `<div class="box"><div class="row"><div style="flex:1">${inp('q','Search (invoice no. / customer)')}</div></div></div>
-    <div class="box tw"><table><thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Country</th><th>Currency</th><th>Container</th><th>Expenses (EGP)</th></tr></thead><tbody id="tb"></tbody></table></div>`;
+  $('main').innerHTML = `<div class="box"><div class="row"><div style="flex:1">${inp('q','Search anything: no., customer, BL, container, product...')}</div></div></div>
+    <div class="box tw"><table><thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Country</th><th>Currency</th><th>Container</th><th>Total</th><th>Commission</th><th>Expenses (EGP)</th></tr></thead><tbody id="tb"></tbody></table></div>`;
   const draw = () => { if (!$('q')) return; const q = $('q').value.toLowerCase(), inv = S.invoices;
-    $('tb').innerHTML = !inv ? '<tr><td colspan="7">Loading...</td></tr>' : inv.filter(i => (i.invNo + ' ' + i.customer).toLowerCase().includes(q)).map(i =>
-      `<tr class="click" onclick="go('detail','${esc(i.invNo)}')"><td>${esc(i.invNo)}</td><td>${esc(i.date)}</td><td>${esc(i.customer)}</td><td>${esc(i.country)}</td><td>${esc(i.currency)}</td><td>${esc(i.container)}</td><td>${i.expEGP === null ? '-' : num(i.expEGP)}</td></tr>`).join('') || '<tr><td colspan="7">No invoices</td></tr>'; };
+    $('tb').innerHTML = !inv ? '<tr><td colspan="9">Loading...</td></tr>' : inv.filter(i => { const h = Object.keys(i).filter(k => k !== '_row').map(k => i[k]).join(' ').toLowerCase(); return q.split(/\s+/).filter(Boolean).every(w => h.includes(w)); }).map(i =>
+      `<tr class="click" onclick="go('detail','${esc(i.invNo)}')"><td>${esc(i.invNo)}</td><td>${esc(i.date)}</td><td>${esc(i.customer)}</td><td>${esc(i.country)}</td><td>${esc(i.currency)}</td><td>${esc(i.container)}</td><td>${num(i.total)}</td><td>${i.commAmt ? num(i.commAmt) + ' ' + esc(i.currency) + ' - ' + esc(i.commTo) + (i.commNote ? ' (' + esc(i.commNote) + ')' : '') : '-'}</td><td>${i.expEGP === null ? '-' : num(i.expEGP)}</td></tr>`).join('') || '<tr><td colspan="9">No invoices</td></tr>'; };
   $('q').oninput = draw; draw();
   S.invoices = (await api('invoices')).invoices; draw();
 }
@@ -129,7 +129,7 @@ let itemN = 0;
 function itemRow(i = {}) {
   const n = ++itemN, I = (id, v, t = 'number', ex = '') => `<input id="${id}${n}" type="${t}" step="any" value="${esc(v ?? '')}" ${ex}>`;
   return `<tr data-r="${n}"><td>${sel('product','pr'+n,i.product)}</td><td>${I('ds', i.desc, 'text')}</td><td>${sel('pack','pk'+n,i.pack)}</td><td>${sel('pallet','pl'+n,i.pallet)}</td>
-    <td>${I('ct', i.cartons, 'number', `oninput="calc(${n})"`)}</td><td>${I('kg', i.kg, 'number', `oninput="calc(${n})"`)}</td><td>${I('tr', i.tare ?? 0.5, 'number', 'oninput="totals()"')}</td>
+    <td>${I('ct', i.cartons, 'number', `oninput="calc(${n})"`)}</td><td>${I('kg', i.kg, 'number', `oninput="calc(${n})"`)}</td><td>${I('tr', (i.tare === '' || i.tare == null) ? 0.5 : i.tare, 'number', 'oninput="totals()"')}</td>
     <td>${I('tn', i.tons, 'number', 'readonly')}</td><td>${I('pc', i.price, 'number', 'oninput="totals()"')}</td><td><button class="s d" onclick="this.closest('tr').remove();totals()">x</button></td></tr>`;
 }
 function calc(n) { $('tn' + n).value = (($('ct' + n).value || 0) * ($('kg' + n).value || 0) / 1000) || ''; totals(); }
@@ -155,15 +155,15 @@ async function invoiceForm(inv = {}, items = []) {
     ${inp('invNo','Invoice no.', inv.invNo)}${inp('date','Date', inv.date || new Date().toISOString().slice(0,10),'date')}
     ${inp('customer','Buyer (company name)', inv.customer)}${inp('buyerTaxId','Buyer register / tax no.', inv.buyerTaxId)}${inp('buyerAddress','Buyer address', inv.buyerAddress)}
     ${f('Country', sel('country','country',inv.country))}${inp('phone','Phone', inv.phone)}${inp('email','Email', inv.email,'email')}
-    ${f('shipping (Incoterm)', sel('incoterm','incoterm',inv.incoterm))}${f('Invoice currency', sel('currency','currency',inv.currency || 'USD'))}
+    ${f('Term of shipping (Incoterm)', sel('incoterm','incoterm',inv.incoterm))}${f('Invoice currency', sel('currency','currency',inv.currency || 'USD'))}
     ${f('Rate: EGP per 1 unit', `<input id="rate" type="number" step="any" value="${inv.rate ?? ''}">`)}
     <div id="wU">${f('EUR to USD rate', `<input id="rateUSD" type="number" step="any" value="${inv.rateUSD ?? ''}">`)}</div>
-    ${inp('shippedBy','Shipped by', inv.shippedBy ?? 'Sea Container')}${inp('paymentTerms','Payment term', inv.paymentTerms ?? '')}
+    ${inp('shippedBy','Shipped by', inv.shippedBy ?? 'Sea Container')}${inp('paymentTerms','Payment term', inv.paymentTerms ?? '10% Advanced, on proforma invoice. 90% CAD, one week before arrival')}
     ${inp('loadPlan','Planned loading date (text)', inv.loadPlan)}${inp('hsCode','Custom code of product', inv.hsCode)}${inp('temperature','Temperature conditions', inv.temperature ?? '-21 C')}
     ${f('Loading port', sel('portLoad','portLoad',inv.portLoad))}${f('Destination port', sel('portDest','portDest',inv.portDest))}
     ${inp('loadDate','Loading date', inv.loadDate,'date')}${inp('departDate','Departure date', inv.departDate,'date')}${inp('arriveDate','Arrival date', inv.arriveDate,'date')}
     ${inp('booking','Booking no.', inv.booking)}${f('Shipping line', sel('line','line',inv.line))}${inp('bl','BL no.', inv.bl)}${inp('container','Container no.', inv.container)}
-    ${f('Commission', `<select id="commMode">${sl(inv.commMode || '', [['','None'],['percent','% of invoice'],['fixed','Fixed amount']])}</select>`)}${inp('commValue','Commission value (% or amount)', inv.commValue,'number')}${inp('commTo','Commission paid to', inv.commTo)}
+    ${f('Commission', `<select id="commMode">${sl(inv.commMode || '', [['','None'],['percent','% of invoice'],['fixed','Fixed amount']])}</select>`)}${inp('commValue','Commission value (% or amount)', inv.commValue,'number')}${inp('commTo','Commission paid to', inv.commTo)}${inp('commNote','Commission reason / note', inv.commNote)}
   </div></div>
   <div class="box tw"><h3>Items</h3><table><thead><tr><th>Product</th><th>Description</th><th>Packing</th><th>Pallets</th><th>Cartons</th><th>Kg/carton</th><th>Tare kg/carton</th><th>Tons</th><th>Price/ton</th><th></th></tr></thead>
     <tbody id="items">${(items.length ? items : [{}]).map(itemRow).join('')}</tbody></table><br><button class="s" onclick="addItem()">+ Item</button><div class="tot" id="tt"></div></div>
@@ -174,7 +174,7 @@ async function invoiceForm(inv = {}, items = []) {
 }
 async function saveInvoice(edit) {
   const g = id => $(id).value, invoice = {};
-  ['invNo','date','customer','country','phone','email','incoterm','currency','rate','rateUSD','portLoad','portDest','loadDate','departDate','arriveDate','booking','line','bl','container','buyerAddress','buyerTaxId','shippedBy','paymentTerms','hsCode','temperature','loadPlan','commMode','commValue','commTo'].forEach(k => invoice[k] = g(k));
+  ['invNo','date','customer','country','phone','email','incoterm','currency','rate','rateUSD','portLoad','portDest','loadDate','departDate','arriveDate','booking','line','bl','container','buyerAddress','buyerTaxId','shippedBy','paymentTerms','hsCode','temperature','loadPlan','commMode','commValue','commTo','commNote'].forEach(k => invoice[k] = g(k));
   if (!invoice.invNo || !invoice.customer) return toast('Enter the invoice number and buyer name', true);
   if (!edit && S.invoices && S.invoices.some(i => String(i.invNo) === invoice.invNo)) return toast('This invoice number already exists', true);
   const items = [...document.querySelectorAll('#items tr')].map(tr => { const n = tr.dataset.r;
@@ -197,7 +197,7 @@ async function detailView() {
     <div>${esc(inv.incoterm)} | ${esc(inv.currency)} @ ${esc(inv.rate)} | ${esc(inv.portLoad)} ← ${esc(inv.portDest)} | ${esc(inv.line)} | BL ${esc(inv.bl)} | Container ${esc(inv.container)}</div></div>
     <div class="box tw"><h3>Products</h3><table><thead><tr><th>Product</th><th>Packing</th><th>Pallets</th><th>Cartons</th><th>Kg</th><th>Tons</th><th>Price/ton</th></tr></thead><tbody>
     ${d.items.map(i => `<tr><td>${esc(i.product)}</td><td>${esc(i.pack)}</td><td>${esc(i.pallet)}</td><td>${num(i.cartons)}</td><td>${num(i.kg)}</td><td>${num(i.tons)}</td><td>${num(i.price)}</td></tr>`).join('')}</tbody></table>
-    <div class="tot"><span>Invoice total: ${num(rev)} ${esc(inv.currency)}</span>${inv.currency === 'EUR' ? `<span>= ${num(rev * inv.rateUSD)} USD</span>` : ''}<span>= ${num(rev * inv.rate)} EGP</span>${inv.commMode ? `<span>Commission: ${num(commOf(inv, rev))} ${esc(inv.currency)} to ${esc(inv.commTo)}</span>` : ''}</div></div>
+    <div class="tot"><span>Invoice total: ${num(rev)} ${esc(inv.currency)}</span>${inv.currency === 'EUR' ? `<span>= ${num(rev * inv.rateUSD)} USD</span>` : ''}<span>= ${num(rev * inv.rate)} EGP</span>${inv.commMode ? `<span>Commission: ${num(commOf(inv, rev))} ${esc(inv.currency)} to ${esc(inv.commTo)}${inv.commNote ? ' (' + esc(inv.commNote) + ')' : ''}</span>` : ''}</div></div>
     ${can('exp_view') ? `<div class="box tw"><h3>Expenses</h3><table><thead><tr><th>Date</th><th>Type</th><th>Vendor</th><th>Currency</th><th>In currency</th><th>Exchange rate</th><th>In EGP</th><th>Note</th><th></th></tr></thead><tbody>
     ${d.expenses.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.type)}</td><td>${esc(e.vendor)}</td><td>${esc(e.currency)}</td><td>${num(e.amountFC)}</td><td>${esc(e.rate)}</td><td>${num(e.amountEGP)}</td><td>${esc(e.note)}</td>
     <td>${can('exp_edit') ? `<button class="s d" onclick="delExp('${e.id}')">Delete</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9">No expenses</td></tr>'}</tbody></table>
