@@ -18,7 +18,8 @@ nav{display:flex;gap:6px;flex:1;flex-wrap:wrap}
 nav button{background:transparent;color:#cfe6f0;border:1px solid #3b5b70;padding:6px 12px;border-radius:6px;cursor:pointer}
 nav button.on{background:var(--ice);color:var(--ink)}
 header img{height:40px;background:#fff;border-radius:6px;padding:3px 8px}
-main{max-width:1100px;margin:16px auto;padding:0 12px}
+main{max-width:1600px;width:96%;margin:16px auto;padding:0}
+.lt th,.lt td{white-space:nowrap;padding:10px 14px}.lt td.wr{white-space:normal;min-width:190px;max-width:360px}.lt th.n,.lt td.n{text-align:end}.lt tbody tr:nth-child(even){background:#f3f9fc}
 .box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
 h3{margin:0 0 10px}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
@@ -120,10 +121,10 @@ function go(t, inv) { S.tab = t; if (inv !== undefined) S.inv = inv; shell(); }
 async function invoicesView() {
   if (!can('inv_view')) return $('main').innerHTML = '<div class="box">You do not have permission to view invoices</div>';
   $('main').innerHTML = `<div class="box"><div class="row"><div style="flex:1">${inp('q','Search anything: no., customer, BL, container, product...')}</div><div>${f('Status', `<select id="sf"><option value="">All statuses</option>${STATUS.map(x => `<option>${x}</option>`).join('')}</select>`)}</div></div></div>
-    <div class="box tw"><table><thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Country</th><th>Status</th><th>Currency</th><th>Container</th><th>Total</th><th>Commission</th><th>Expenses (EGP)</th></tr></thead><tbody id="tb"></tbody></table></div>`;
+    <div class="box tw"><table class="lt"><thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Country</th><th>Status</th><th>Currency</th><th>Container</th><th class="n">Total</th><th class="n">Commission</th><th class="n">Expenses (EGP)</th></tr></thead><tbody id="tb"></tbody></table></div>`;
   const draw = () => { if (!$('q')) return; const q = $('q').value.toLowerCase(), inv = S.invoices;
     $('tb').innerHTML = !inv ? '<tr><td colspan="10">Loading...</td></tr>' : inv.filter(i => { const h = Object.keys(i).filter(k => k !== '_row').map(k => i[k]).join(' ').toLowerCase(); return q.split(/\s+/).filter(Boolean).every(w => h.includes(w)) && (!$('sf').value || (i.status || 'Draft') === $('sf').value); }).map(i =>
-      `<tr class="click" onclick="go('detail','${esc(i.invNo)}')"><td>${esc(i.invNo)}</td><td>${esc(i.date)}</td><td>${esc(i.customer)}</td><td>${esc(i.country)}</td><td>${esc(i.status || '-')}</td><td>${esc(i.currency)}</td><td>${esc(i.container)}</td><td>${num(i.total)}</td><td>${i.commAmt ? num(i.commAmt) + ' ' + esc(i.currency) + ' - ' + esc(i.commTo) + (i.commNote ? ' (' + esc(i.commNote) + ')' : '') : '-'}</td><td>${i.expEGP === null ? '-' : num(i.expEGP)}</td></tr>`).join('') || '<tr><td colspan="10">No invoices</td></tr>'; };
+      `<tr class="click" onclick="go('detail','${esc(i.invNo)}')"><td>${esc(i.invNo)}</td><td>${esc(i.date)}</td><td class="wr">${esc(i.customer)}</td><td>${esc(i.country)}</td><td>${esc(i.status || '-')}</td><td>${esc(i.currency)}</td><td class="wr">${esc(i.container)}</td><td class="n">${num(i.total)} ${esc(i.currency)}</td><td class="n">${i.commAmt ? num(i.commAmt) + ' ' + esc(i.currency) + (i.commTo ? ' - ' + esc(i.commTo) : '') + (i.commNote ? ' (' + esc(i.commNote) + ')' : '') : '-'}</td><td class="n">${i.expEGP === null ? '-' : num(i.expEGP)}</td></tr>`).join('') || '<tr><td colspan="10">No invoices</td></tr>'; };
   $('q').oninput = draw; $('sf').onchange = draw; draw();
   S.invoices = (await api('invoices')).invoices; draw();
 }
@@ -163,12 +164,12 @@ async function invoiceForm(inv = {}, items = []) {
     ${f('Term of shipping (Incoterm)', sel('incoterm','incoterm',inv.incoterm))}${f('Invoice currency', sel('currency','currency',inv.currency || 'USD'))}
     ${f('Rate: EGP per 1 unit', `<input id="rate" type="number" step="any" value="${inv.rate ?? ''}">`)}
     <div id="wU">${f('EUR to USD rate', `<input id="rateUSD" type="number" step="any" value="${inv.rateUSD ?? ''}">`)}</div>
-    ${inp('shippedBy','Shipped by', inv.shippedBy ?? 'Sea Container')}${inp('paymentTerms','Payment term', inv.paymentTerms ?? '')}
+    ${inp('shippedBy','Shipped by', inv.shippedBy ?? 'Sea Container')}${inp('paymentTerms','Payment term', inv.paymentTerms ?? '10% Advanced, on proforma invoice. 90% CAD, one week before arrival')}
     ${inp('loadPlan','Planned loading date (text)', inv.loadPlan)}${inp('hsCode','Custom code of product', inv.hsCode)}${inp('temperature','Temperature conditions', inv.temperature ?? '-21 C')}
     ${f('Loading port', sel('portLoad','portLoad',inv.portLoad))}${f('Destination port', sel('portDest','portDest',inv.portDest))}
     ${inp('loadDate','Loading date', inv.loadDate,'date')}${inp('departDate','Departure date', inv.departDate,'date')}${inp('arriveDate','Arrival date', inv.arriveDate,'date')}
     ${inp('booking','Booking no.', inv.booking)}${f('Shipping line', sel('line','line',inv.line))}${inp('bl','BL no.', inv.bl)}${inp('container','Container no.', inv.container)}
-    ${f('Commission', `<select id="commMode">${sl(inv.commMode || '', [['','None'],['percent','% of invoice total'],['fob','% of FOB value'],['perTon','Amount per ton'],['fixed','Fixed amount']])}</select>`)}${inp('commValue','Commission value ', inv.commValue,'number')}${f('Status', `<select id="status">${sl(inv.status || 'Draft', STATUS.map(x => [x, x]))}</select>`)}${inp('commTo','Commission paid to', inv.commTo)}${inp('commNote','Commission reason / note', inv.commNote)}${f('Commission paid?', `<select id="commPaid">${sl(inv.commPaid || 'No', [['No','No'],['Yes','Yes']])}</select>`)}${inp('eta','Estimated arrival date (ETA)', inv.eta,'date')}${inp('vessel','Vessel name', inv.vessel)}${inp('voyage','Voyage number', inv.voyage)}${f('Forwarding company', sel('forwarder','forwarder',inv.forwarder))}${inp('freight','Freight (CFR/CIF, invoice cur.)', inv.freight,'number')}${inp('insurance','Insurance (CIF, invoice cur.)', inv.insurance,'number')}
+    ${f('Commission', `<select id="commMode">${sl(inv.commMode || '', [['','None'],['percent','% of invoice total'],['fob','% of FOB value'],['perTon','Amount per ton'],['fixed','Fixed amount']])}</select>`)}${inp('commValue','Commission value (% or amount)', inv.commValue,'number')}${f('Status', `<select id="status">${sl(inv.status || 'Draft', STATUS.map(x => [x, x]))}</select>`)}${inp('commTo','Commission paid to', inv.commTo)}${inp('commNote','Commission reason / note', inv.commNote)}${f('Commission paid?', `<select id="commPaid">${sl(inv.commPaid || 'No', [['No','No'],['Yes','Yes']])}</select>`)}${inp('eta','Estimated arrival date (ETA)', inv.eta,'date')}${inp('vessel','Vessel name', inv.vessel)}${inp('voyage','Voyage number', inv.voyage)}${f('Forwarding company', sel('forwarder','forwarder',inv.forwarder))}${inp('freight','Freight (CFR/CIF, invoice cur.)', inv.freight,'number')}${inp('insurance','Insurance (CIF, invoice cur.)', inv.insurance,'number')}
   </div></div>
   <div class="box tw"><h3>Items</h3><table><thead><tr><th>Product</th><th>Description</th><th>Packing</th><th>Pallets</th><th>Cartons</th><th>Kg/carton</th><th>Tare kg/carton</th><th>Tons</th><th>Price/ton</th><th></th></tr></thead>
     <tbody id="items">${(items.length ? items : [{}]).map(itemRow).join('')}</tbody></table><br><button class="s" onclick="addItem()">+ Item</button><div class="tot" id="tt"></div></div>
@@ -212,7 +213,7 @@ async function detailView() {
     ${d.expenses.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.type)}</td><td>${esc(e.vendor)}</td><td>${esc(e.currency)}</td><td>${num(e.amountFC)}</td><td>${esc(e.rate)}</td><td>${num(e.amountEGP)}</td><td>${esc(e.paid || 'Yes')}</td><td>${esc(e.note)}</td>
     <td>${can('exp_edit') ? `<button class="s d" onclick="delExp('${e.id}')">Delete</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="10">No expenses</td></tr>'}</tbody></table>
     <div class="tot"><span>Total expenses: ${num(totE)} EGP</span><span>= ${num(totI)} ${esc(inv.currency)}</span><span>Difference from invoice total: ${num(rev - totI)} ${esc(inv.currency)}</span></div></div>
-    ${can('exp_add') ? `<div class="box"><h3>Add expense </h3><div class="g">
+    ${can('exp_add') ? `<div class="box"><h3>Add expense (a vendor can have several payments)</h3><div class="g">
     ${inp('xd','Date', new Date().toISOString().slice(0,10),'date')}${f('Expense type', sel('expType','xt'))}${f('Vendor', sel('vendor','xv'))}${f('Currency', sel('currency','xc', inv.currency))}
     ${f('Exchange rate', '<input id="xr" type="number" step="0.0001" oninput="xcalc(\'r\')">')}${f('Amount in currency', '<input id="xf" type="number" step="0.01" oninput="xcalc(\'f\')">')}${f('Amount in EGP', '<input id="xe" type="number" step="0.01" oninput="xcalc(\'e\')">')}${f('Paid?', '<select id="xp"><option>Yes</option><option>No</option></select>')}${inp('xn','Note')}
     </div><br><button class="p" onclick="saveExp()">Save expense</button></div>` : ''}` : ''}`;
