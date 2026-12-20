@@ -378,7 +378,7 @@ async function reportsView() {
     $('cw').innerHTML = k === 'stmt' ? f('Customer', `<select id="cs">${[...new Set(R.invoices.map(i => i.customer))].map(c => `<option>${esc(c)}</option>`).join('')}</select>`) : '';
     if ($('cs')) { if (prev) $('cs').value = prev; $('cs').onchange = draw; }
     const sm = key => n(C.reduce((s, r) => s + r[key], 0)); let h = '';
-    if (k === 'sum') h = tb(['No.','Date','Customer','Cur.','Total','Paid','Balance','Expenses (EGP)','Commission (EGP)','Bank com. (EGP)','FX gain (EGP)','Est. profit (EGP)'],
+    if (k === 'sum') h = tb(['No.','Date','Customer','Cur.','Total','Paid','Balance','Expenses (EGP)','Commission (EGP)','Bank com. (EGP)','FX gain-loss (EGP)','Est. profit (EGP)'],
       C.map(r => td([esc(r.i.invNo), esc(r.i.date), esc(r.i.customer), esc(r.i.currency), n(r.v), n(r.paid), n(r.bal), n(r.expE), n(r.comE), n(r.bank), n(r.fx), n(r.profit)])).join('') + (C.length ? td(['<b>Total</b>','','','','','','', sm('expE'), sm('comE'), sm('bank'), sm('fx'), sm('profit')]) : ''));
     if (k === 'stmt') {
       const c = $('cs') ? $('cs').value : '', ci = R.invoices.filter(i => i.customer === c);
