@@ -212,7 +212,7 @@ async function detailView() {
     ${d.expenses.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.type)}</td><td>${esc(e.vendor)}</td><td>${esc(e.currency)}</td><td>${num(e.amountFC)}</td><td>${esc(e.rate)}</td><td>${num(e.amountEGP)}</td><td>${esc(e.paid || 'Yes')}</td><td>${esc(e.note)}</td>
     <td>${can('exp_edit') ? `<button class="s d" onclick="delExp('${e.id}')">Delete</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="10">No expenses</td></tr>'}</tbody></table>
     <div class="tot"><span>Total expenses: ${num(totE)} EGP</span><span>= ${num(totI)} ${esc(inv.currency)}</span><span>Difference from invoice total: ${num(rev - totI)} ${esc(inv.currency)}</span></div></div>
-    ${can('exp_add') ? `<div class="box"><h3>Add expense (a vendor can have several payments)</h3><div class="g">
+    ${can('exp_add') ? `<div class="box"><h3>Add expense </h3><div class="g">
     ${inp('xd','Date', new Date().toISOString().slice(0,10),'date')}${f('Expense type', sel('expType','xt'))}${f('Vendor', sel('vendor','xv'))}${f('Currency', sel('currency','xc', inv.currency))}
     ${f('Exchange rate', '<input id="xr" type="number" step="0.0001" oninput="xcalc(\'r\')">')}${f('Amount in currency', '<input id="xf" type="number" step="0.01" oninput="xcalc(\'f\')">')}${f('Amount in EGP', '<input id="xe" type="number" step="0.01" oninput="xcalc(\'e\')">')}${f('Paid?', '<select id="xp"><option>Yes</option><option>No</option></select>')}${inp('xn','Note')}
     </div><br><button class="p" onclick="saveExp()">Save expense</button></div>` : ''}` : ''}`;
