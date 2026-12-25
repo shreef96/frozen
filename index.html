@@ -117,46 +117,27 @@ input[type=checkbox]{width:auto;accent-color:var(--primary);cursor:pointer}
 
 /* ---------- Login Screen ---------- */
 .login-shell{
-  min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:var(--surface);
-}
-.login-visual{
-  background:radial-gradient(ellipse at 20% 20%,#1b5267 0%,#0d2633 65%,#081922 100%);
-  color:#fff;padding:48px 54px;display:flex;flex-direction:column;justify-content:space-between;
-  position:relative;overflow:hidden;
-}
-.login-visual::before{
-  content:'';position:absolute;inset:auto -120px -120px auto;width:420px;height:420px;
-  border-radius:50%;background:radial-gradient(circle,rgba(35,135,91,.28),transparent 70%);
-  pointer-events:none;
-}
-.login-brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
-.login-brand .brand-mark{
-  width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.12);
-  border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;color:#fff;
-}
-.login-brand img{height:44px;background:#fff;border-radius:10px;padding:4px 8px}
-.login-hero{position:relative;z-index:1;max-width:460px}
-.login-hero h1{font-size:clamp(28px,3.2vw,38px);line-height:1.18;margin:0 0 16px;font-weight:800;letter-spacing:-.02em}
-.login-hero p{margin:0 0 28px;color:#bdd5e1;font-size:15px;line-height:1.65}
-.login-points{display:grid;gap:12px}
-.login-point{
-  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:13.5px;color:#e4f1f7;
-}
-.login-point .ic{color:#5bd19f}
-.login-foot{position:relative;z-index:1;font-size:12.5px;color:#8bb0c2}
-.login-panel{
-  display:flex;align-items:center;justify-content:center;padding:36px 28px;background:var(--bg);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:24px 16px;
+  background:radial-gradient(ellipse at 20% 10%,rgba(19,112,130,.08),transparent 55%),
+             linear-gradient(155deg,#eaf2f6 0%,#f5f8fa 55%,#e3eef2 100%);
 }
 .login-card{
-  width:100%;max-width:430px;background:var(--surface);border:1px solid var(--border);
-  border-radius:18px;padding:38px 34px 28px;box-shadow:var(--shadow-md);
+  width:100%;max-width:410px;background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:30px 30px 24px;box-shadow:var(--shadow-md);
 }
-.login-card .lang-row{display:flex;justify-content:flex-end;margin-bottom:14px}
-.login-card .mobile-brand{display:none;align-items:center;gap:10px;margin-bottom:18px;justify-content:center}
-.login-card h2{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-.01em}
-.login-card .sub{color:var(--text-muted);font-size:14px;margin-bottom:26px}
-.fld{margin-bottom:16px}
+.login-card .lang-row{display:flex;justify-content:flex-end;margin-bottom:6px}
+.login-card .login-logo{
+  display:flex;align-items:center;justify-content:center;margin:4px 0 18px;
+}
+.login-card .login-logo img{height:76px;max-width:220px;object-fit:contain}
+.login-card .login-logo .brand-mark{
+  width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#1d8aa0,#23875b);
+  display:grid;place-items:center;color:#fff;
+}
+.login-card h2{margin:0 0 4px;font-size:21px;font-weight:800;letter-spacing:-.01em;text-align:center}
+.login-card .sub{color:var(--text-muted);font-size:13px;margin-bottom:24px;text-align:center}
+.fld{margin-bottom:15px}
 .fld input{padding:11px 13px;font-size:14.5px}
 .pw-wrap{position:relative}
 .pw-wrap input{padding-inline-end:64px}
@@ -167,8 +148,8 @@ input[type=checkbox]{width:auto;accent-color:var(--primary);cursor:pointer}
 .err-text{color:var(--danger);font-size:13px;font-weight:500;min-height:20px;margin-bottom:8px}
 .login-submit{width:100%;padding:12px;font-size:15px}
 .login-card .ft{
-  text-align:center;color:var(--text-soft);font-size:12px;margin-top:22px;
-  border-top:1px solid var(--border);padding-top:14px;
+  text-align:center;color:var(--text-soft);font-size:12px;margin-top:20px;
+  border-top:1px solid var(--border);padding-top:13px;
 }
 
 /* ---------- App Shell ---------- */
@@ -267,6 +248,11 @@ html[dir=rtl] .sb-link.active{box-shadow:inset -3px 0 0 #4fd1a5}
 
 /* ---------- KPI Cards ---------- */
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:13px;margin-bottom:16px}
+.kpi-grid-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:13px}
+.dp-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dp-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dp-range label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.dp-range input[type=date]{width:auto;min-width:142px;padding:6px 9px;font-size:12.5px}
 .kpi{
   background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   padding:15px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:4px;
@@ -444,11 +430,11 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
 .items-table input.wide{min-width:140px}
 
 /* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  .kpi-grid-5{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (max-width:980px){
   .dash-grid-2{grid-template-columns:1fr}
-  .login-shell{grid-template-columns:1fr}
-  .login-visual{display:none}
-  .login-card .mobile-brand{display:flex}
 }
 @media (max-width:860px){
   .sidebar{transform:translateX(-100%)}
@@ -462,7 +448,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
   .detail-hero{position:static}
   .span-2{grid-column:span 1}
   .lists-grid{grid-template-columns:1fr}
-  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi-grid,.kpi-grid-5{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .kpi{padding:12px}
   .kpi-value{font-size:17px}
 }
@@ -538,19 +524,14 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
   const I18N = {
     en: {
       appName: 'FROZEN', appSub: 'Export Management System', companyFoot: 'Frozen for Agricultural Investment · www.frozzengarden.com',
-      heroTitle: 'Cold-Chain Export Operations, Organized.',
-      heroSub: 'Manage commercial invoices, containers, multi-currency expenses, customer payments, FX gains, and financial reports from one workspace.',
-      heroP1: 'Automated net/gross weight, tonnage & commission calculations',
-      heroP2: 'Real-time realized & unrealized FX tracking across USD, EUR & EGP',
-      heroP3: 'One-click Proforma, Commercial Invoice & Packing List PDFs',
       secMain: 'Operations', secData: 'Master Data', secAdmin: 'Administration',
       dashboard: 'Dashboard', invoices: 'Invoices', newInvoice: 'New Invoice', editInvoice: 'Edit Invoice',
       reports: 'Reports', customers: 'Customers', company: 'Company', lists: 'Lists', users: 'Users', log: 'Activity Log',
-      detail: 'Invoice Details', welcomeBack: 'Welcome back', signInSub: 'Sign in to continue to the Frozen export system',
+      detail: 'Invoice Details', welcomeBack: 'Welcome back', signInSub: 'Frozen Export System',
       username: 'Username', password: 'Password', show: 'Show', hide: 'Hide', signIn: 'Sign in', signingIn: 'Signing in...',
       signOut: 'Sign out', changePassword: 'Password', langSwitch: 'العربية', sync: 'Refresh', exportCsv: 'Export CSV',
       allStatuses: 'All statuses', searchPh: 'Search invoice no., customer, BL, container, product...',
-      noData: 'No data found', noInvoices: 'No invoices match your filter', loading: 'Loading...',
+      noData: 'No data found', allCustomers: 'All customers', allProducts: 'All products', allInvoices: 'All invoices', lastPay: 'Last payment', balanceEgp: 'Balance (EGP)', transferAmt: 'Transfer', bankAccounts: 'Bank accounts', bankLabel: 'Account label (e.g. CIB USD)', sellerBank: 'Bank account (printed on invoice)', newBankAcc: 'New bank account', editBankAcc: 'Edit bank account', confirmDelBank: 'Delete this bank account?', errBankReq: 'Enter the account label and bank name', noInvoices: 'No invoices match your filter', loading: 'Loading...',
       st_Draft: 'Draft', st_Confirmed: 'Confirmed', st_Shipped: 'Shipped', st_Paid: 'Paid', st_Closed: 'Closed',
       invNo: 'Invoice No.', date: 'Date', customer: 'Customer', country: 'Country', status: 'Status',
       currency: 'Currency', container: 'Container', total: 'Total', commission: 'Commission', expensesEgp: 'Expenses (EGP)',
@@ -579,8 +560,9 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
       transferDate: 'Transfer date', transferCur: 'Transfer currency', amount: 'Amount', rateInvDay: 'Rate (EGP per inv. cur. that day)',
       bankCom: 'Bank comm.', net: 'Net', inCur: 'In {c}', inEgp: 'In EGP', bank: 'Bank', method: 'Method',
       noPayments: 'No payments recorded yet', paid: 'Paid', balance: 'Balance', realizedFx: 'Realized FX', unrealizedFx: 'Unrealized FX',
-      period: 'Period', pAll: 'All time', pMonth: 'This month', p3m: 'Last 3 months', pYear: 'This year',
-      kpiProfit: 'Est. profit (EGP)', kpiRecv: 'Owed to us (EGP)', kpiOwe: 'We owe (EGP)', kpiNet: 'Net position (EGP)',
+      period: 'Period', pAll: 'All time', pMonth: 'This month', p3m: 'Last 3 months', pYear: 'This year', clearDates: 'Clear',
+      kpiInvVal: 'Total invoices value (EGP)', kpiNetPL: 'Net profit / loss (EGP)',
+      kpiProfit: 'Est. profit (EGP)', kpiRecv: 'Amount due (EGP)', kpiOwe: 'We owe (EGP)', kpiNet: 'Net position (EGP)',
       kpiExp: 'Expenses (EGP)', kpiBank: 'Bank comm. (EGP)', kpiFx: 'Realized FX (EGP)', kpiOverdue: 'Overdue (>30d)', kpiIncomplete: 'Incomplete docs',
       vendorsLabel: 'vendors', commsLabel: 'commissions', statusBreakdown: 'Invoices by status', monthlySales: 'Monthly sales (EGP, last 12 months)',
       invoiced: 'Invoiced', thisMonth: 'This month', overdueTitle: 'Overdue invoices (>30 days)', shipWatch: 'Shipments to watch',
@@ -619,19 +601,14 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
     },
     ar: {
       appName: 'FROZEN', appSub: 'نظام إدارة التصدير', companyFoot: 'فروزن للاستثمار الزراعي · www.frozzengarden.com',
-      heroTitle: 'إدارة عمليات التصدير وسلسلة التبريد باحترافية.',
-      heroSub: 'نظّم الفواتير التجارية والحاويات والمصروفات ودفعات العملاء وفروق العملة والتقارير المالية في مساحة عمل واحدة واضحة.',
-      heroP1: 'حساب تلقائي للأوزان الصافية والقائمة والأطنان والعمولات',
-      heroP2: 'متابعة لحظية لفرق العملة المحقق وغير المحقق (USD / EUR / EGP)',
-      heroP3: 'طباعة فورية للفاتورة التجارية والبروفورما وقائمة التعبئة PDF',
       secMain: 'العمليات', secData: 'البيانات الأساسية', secAdmin: 'الإدارة',
       dashboard: 'لوحة الأرقام', invoices: 'الفواتير', newInvoice: 'فاتورة جديدة', editInvoice: 'تعديل فاتورة',
       reports: 'التقارير', customers: 'العملاء', company: 'بيانات الشركة', lists: 'القوائم', users: 'المستخدمين', log: 'سجل النشاط',
-      detail: 'تفاصيل الفاتورة', welcomeBack: 'مرحباً بعودتك', signInSub: 'سجّل دخولك للمتابعة إلى نظام Frozen للتصدير',
+      detail: 'تفاصيل الفاتورة', welcomeBack: 'مرحباً بعودتك', signInSub: 'نظام Frozen للتصدير',
       username: 'اسم المستخدم', password: 'كلمة المرور', show: 'إظهار', hide: 'إخفاء', signIn: 'تسجيل الدخول', signingIn: 'جارٍ الدخول...',
       signOut: 'تسجيل خروج', changePassword: 'كلمة المرور', langSwitch: 'English', sync: 'تحديث', exportCsv: 'تصدير Excel',
       allStatuses: 'كل الحالات', searchPh: 'ابحث برقم الفاتورة، العميل، BL، الحاوية، الصنف...',
-      noData: 'لا توجد بيانات', noInvoices: 'لا توجد فواتير مطابقة للبحث', loading: 'جارٍ التحميل...',
+      noData: 'لا توجد بيانات', allCustomers: 'كل العملاء', allProducts: 'كل الأصناف', allInvoices: 'كل الفواتير', lastPay: 'آخر دفعة', balanceEgp: 'المتبقي (ج.م)', transferAmt: 'التحويل', bankAccounts: 'الحسابات البنكية', bankLabel: 'اسم الحساب (مثلاً CIB دولار)', sellerBank: 'الحساب البنكي (يظهر في الفاتورة)', newBankAcc: 'حساب بنكي جديد', editBankAcc: 'تعديل حساب بنكي', confirmDelBank: 'هل أنت متأكد من حذف هذا الحساب البنكي؟', errBankReq: 'أدخل اسم الحساب واسم البنك', noInvoices: 'لا توجد فواتير مطابقة للبحث', loading: 'جارٍ التحميل...',
       st_Draft: 'مسودة', st_Confirmed: 'مؤكدة', st_Shipped: 'تم الشحن', st_Paid: 'مدفوعة', st_Closed: 'مقفلة',
       invNo: 'رقم الفاتورة', date: 'التاريخ', customer: 'العميل', country: 'الدولة', status: 'الحالة',
       currency: 'العملة', container: 'الحاوية', total: 'الإجمالي', commission: 'العمولة', expensesEgp: 'المصروفات (ج.م)',
@@ -660,8 +637,9 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
       transferDate: 'تاريخ التحويل', transferCur: 'عملة التحويل', amount: 'المبلغ', rateInvDay: 'سعر عملة الفاتورة بالجنيه (نفس اليوم)',
       bankCom: 'عمولة البنك', net: 'الصافي', inCur: 'بـ {c}', inEgp: 'بالجنيه', bank: 'البنك', method: 'الطريقة',
       noPayments: 'لا توجد دفعات مسجلة', paid: 'المدفوع', balance: 'المتبقي', realizedFx: 'فرق عملة محقق', unrealizedFx: 'فرق عملة غير محقق',
-      period: 'الفترة الزمنية', pAll: 'كل الفترات', pMonth: 'هذا الشهر', p3m: 'آخر 3 شهور', pYear: 'هذه السنة',
-      kpiProfit: 'الربح التقديري (ج.م)', kpiRecv: 'لنا عند العملاء (ج.م)', kpiOwe: 'علينا (ج.م)', kpiNet: 'صافي الموقف (ج.م)',
+      period: 'الفترة الزمنية', pAll: 'كل الفترات', pMonth: 'هذا الشهر', p3m: 'آخر 3 شهور', pYear: 'هذه السنة', clearDates: 'مسح',
+      kpiInvVal: 'إجمالي قيمة الفواتير (ج.م)', kpiNetPL: 'صافي الربح / الخسارة (ج.م)',
+      kpiProfit: 'الربح التقديري (ج.م)', kpiRecv: 'المبلغ المستحق (ج.م)', kpiOwe: 'علينا (ج.م)', kpiNet: 'صافي الموقف (ج.م)',
       kpiExp: 'المصروفات (ج.م)', kpiBank: 'عمولات البنوك (ج.م)', kpiFx: 'فرق العملة المحقق (ج.م)', kpiOverdue: 'متأخرة (+30 يوم)', kpiIncomplete: 'بيانات ناقصة',
       vendorsLabel: 'موردين', commsLabel: 'عمولات', statusBreakdown: 'توزيع الفواتير حسب الحالة', monthlySales: 'المبيعات الشهرية (ج.م، آخر 12 شهر)',
       invoiced: 'المفوتر', thisMonth: 'هذا الشهر', overdueTitle: 'فواتير متأخرة (أكتر من 30 يوم)', shipWatch: 'شحنات للمتابعة',
@@ -706,11 +684,14 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
   const PERM_KEYS = ['inv_view','inv_add','inv_edit','exp_view','exp_add','exp_edit','pay_view','pay_add','pay_edit','rep_view','cust_edit','company_edit','lists_edit'];
   const LIST_KEYS = ['forwarder','bank','payMethod','incoterm','currency','country','product','pack','pallet','portLoad','portDest','line','expType','vendor'];
 
-  let LANG = localStorage.getItem('fzLang') || 'en';
+  localStorage.removeItem('fzLang');
+  let LANG = sessionStorage.getItem('fzLang') || 'en';
   const S = {
     token: null,
     user: null,
     lists: safeJson(localStorage.getItem('fzL'), []),
+    banks: [],
+    bankEdit: null,
     settings: null,
     customers: null,
     invoices: null,
@@ -904,6 +885,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
     return `<option value=""></option>` + vals.map(v => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(v)}</option>`).join('');
   };
   const sel = (type, id, val = '') => `<select id="${id}">${selOpts(type, val)}</select>`;
+  const bankOpts = v => '<option value=""></option>' + (S.banks || []).map(b => `<option value="${esc(b.id)}" ${String(b.id) === String(v) ? 'selected' : ''}>${esc(b.label)} — ${esc(b.bank)}${b.currency ? ' (' + esc(b.currency) + ')' : ''}</option>`).join('');
   const custOpts = v => {
     const names = [...new Set([...(S.customers || []).map(c => c.name), ...(v ? [v] : [])])];
     return `<option value=""></option>` + names.map(x => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
@@ -921,34 +903,19 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
     applyLang();
     $('app').innerHTML = `
       <div class="login-shell">
-        <aside class="login-visual">
-          <div class="login-brand">${logoHtml()}<div><strong style="font-size:20px;letter-spacing:.06em">${esc(t('appName'))}</strong><div style="font-size:12px;color:#9fc1d1">${esc(t('appSub'))}</div></div></div>
-          <div class="login-hero">
-            <h1>${esc(t('heroTitle'))}</h1>
-            <p>${esc(t('heroSub'))}</p>
-            <div class="login-points">
-              <div class="login-point">${icon('package')}<span>${esc(t('heroP1'))}</span></div>
-              <div class="login-point">${icon('trending')}<span>${esc(t('heroP2'))}</span></div>
-              <div class="login-point">${icon('printer')}<span>${esc(t('heroP3'))}</span></div>
-            </div>
+        <div class="login-card">
+          <div class="lang-row"><button class="btn btn-ghost btn-sm" id="btn-lang-login">${icon('globe','ic-sm')}<span>${esc(t('langSwitch'))}</span></button></div>
+          <div class="login-logo">${logoHtml()}</div>
+          <h2>${esc(t('welcomeBack'))}</h2>
+          <div class="sub">${esc(t('signInSub'))}</div>
+          <div class="fld"><label class="fl" for="lu">${esc(t('username'))}</label><input id="lu" autocomplete="username" autofocus></div>
+          <div class="fld"><label class="fl" for="lp">${esc(t('password'))}</label>
+            <div class="pw-wrap"><input id="lp" type="password" autocomplete="current-password"><button type="button" class="pw-toggle" id="sp">${esc(t('show'))}</button></div>
           </div>
-          <div class="login-foot">${esc(t('companyFoot'))}</div>
-        </aside>
-        <section class="login-panel">
-          <div class="login-card">
-            <div class="lang-row"><button class="btn btn-ghost btn-sm" id="btn-lang-login">${icon('globe','ic-sm')}<span>${esc(t('langSwitch'))}</span></button></div>
-            <div class="mobile-brand">${logoHtml()}<strong>${esc(t('appName'))}</strong></div>
-            <h2>${esc(t('welcomeBack'))}</h2>
-            <div class="sub">${esc(t('signInSub'))}</div>
-            <div class="fld"><label class="fl" for="lu">${esc(t('username'))}</label><input id="lu" autocomplete="username" autofocus></div>
-            <div class="fld"><label class="fl" for="lp">${esc(t('password'))}</label>
-              <div class="pw-wrap"><input id="lp" type="password" autocomplete="current-password"><button type="button" class="pw-toggle" id="sp">${esc(t('show'))}</button></div>
-            </div>
-            <div class="err-text" id="le"></div>
-            <button class="btn btn-primary login-submit" id="lb">${esc(t('signIn'))}</button>
-            <div class="ft">${esc(t('companyFoot'))}</div>
-          </div>
-        </section>
+          <div class="err-text" id="le"></div>
+          <button class="btn btn-primary login-submit" id="lb">${esc(t('signIn'))}</button>
+          <div class="ft">${esc(t('companyFoot'))}</div>
+        </div>
       </div>`;
     $('btn-lang-login').onclick = toggleLang;
     $('sp').onclick = () => {
@@ -971,6 +938,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
       S.user = j.user;
       S.lists = j.lists || [];
       S.settings = j.settings || null;
+      S.banks = j.banks || [];
       localStorage.setItem('fzL', JSON.stringify(S.lists));
       sessionStorage.setItem('fz', JSON.stringify({ t: j.token, u: j.user }));
       S.tab = can('rep_view') ? 'dashboard' : 'invoices';
@@ -991,7 +959,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
 
   function toggleLang() {
     LANG = LANG === 'ar' ? 'en' : 'ar';
-    localStorage.setItem('fzLang', LANG);
+    sessionStorage.setItem('fzLang', LANG);
     applyLang();
     S.user ? shell() : loginView();
   }
@@ -1292,7 +1260,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
       <div class="card">
         <div class="card-head"><h3>${icon('customers')}${esc(t('secBuyer'))}</h3></div>
         <div class="form-grid">
-          ${inp('invNo', t('invNo'), inv.invNo)}
+          ${inp('invNo', t('invNo'), inv.invNo, 'text', isEdit ? 'readonly' : '')}
           ${inp('date', t('date'), inv.date || today, 'date')}
           ${f(t('status'), `<select id="status">${mkOpts(inv.status || 'Draft', STATUS.map(x => [x, t('st_' + x)]))}</select>`)}
           ${f(t('buyerSelect'), `<select id="customer">${custOpts(inv.customer)}</select>`)}
@@ -1309,6 +1277,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
         <div class="form-grid">
           ${f(t('incoterm'), sel('incoterm', 'incoterm', inv.incoterm))}
           ${f(t('invCurrency'), sel('currency', 'currency', inv.currency || 'USD'))}
+          ${f(t('sellerBank'), `<select id="bankId">${bankOpts(inv.bankId || (((S.banks || []).find(b => b.currency === (inv.currency || 'USD')) || (S.banks || [])[0] || {}).id || ''))}</select>`)}
           ${inp('rate', t('rateEgp'), inv.rate ?? '', 'number', 'step="any"')}
           <div id="wU">${inp('rateUSD', t('rateUsd'), inv.rateUSD ?? '', 'number', 'step="any"')}</div>
           ${inp('freight', t('freight'), inv.freight ?? '', 'number', 'step="any"')}
@@ -1415,6 +1384,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
 
     const refreshRates = async () => {
       const c = $('currency').value, d = $('date').value;
+      if (!isEdit) { const m = (S.banks || []).find(b => b.currency === c); if (m) $('bankId').value = m.id; }
       $('wU').style.display = c === 'EUR' ? '' : 'none';
       if (!c) return;
       try {
@@ -1456,6 +1426,27 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
       setSel('country', c.country || '');
     };
 
+    if (can('cust_edit')) {
+      $('customer').insertAdjacentHTML('afterend', `<button type="button" class="btn btn-soft btn-sm" id="btn-newcust" style="margin-top:6px">${icon('plus','ic-sm')}<span>${esc(t('newCustomer'))}</span></button>`);
+      $('btn-newcust').onclick = () => openModal({
+        title: t('newCustomer'),
+        bodyHtml: `<div class="form-grid" style="grid-template-columns:1fr">${inp('qn', t('customerName'))}${f(t('country'), sel('country', 'qc'))}${inp('qt', t('taxNo'))}${inp('qa', t('address'))}${inp('qp', t('phone'))}${inp('qe', t('email'), '', 'email')}</div>`,
+        footHtml: `<button class="btn btn-ghost" id="qx">${esc(t('cancel'))}</button><button class="btn btn-primary" id="qs">${esc(t('save'))}</button>`,
+        onMount: () => {
+          $('qx').onclick = closeModal;
+          $('qs').onclick = async () => {
+            const c = { id: '', name: $('qn').value.trim(), country: $('qc').value, taxId: $('qt').value, address: $('qa').value, phone: $('qp').value, email: $('qe').value };
+            if (!c.name) { toast(t('errCustReq'), 'err'); return; }
+            await api('saveCustomer', { customer: c });
+            S.customers = (await api('customers')).customers || [];
+            closeModal();
+            $('customer').innerHTML = custOpts(c.name);
+            $('customer').dispatchEvent(new Event('change'));
+          };
+        }
+      });
+    }
+
     const doBack = () => { S.editFormInv = null; S.editFormItems = null; go(isEdit ? 'detail' : 'invoices', inv.invNo); };
     $('form-back').onclick = doBack;
     $('btn-cancel-form').onclick = doBack;
@@ -1463,7 +1454,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
     const doSave = async () => {
       const g = id => $(id) ? $(id).value : '';
       const invoice = {};
-      ['invNo','date','customer','country','phone','email','incoterm','currency','rate','rateUSD','portLoad','portDest','loadDate','departDate','arriveDate','booking','line','bl','container','buyerAddress','buyerTaxId','shippedBy','paymentTerms','hsCode','temperature','loadPlan','commMode','commValue','commTo','commNote','status','eta','voyage','vessel','forwarder','freight','insurance','commPaid'].forEach(k => invoice[k] = String(g(k) ?? '').trim());
+      ['invNo','date','customer','country','phone','email','incoterm','currency','rate','rateUSD','portLoad','portDest','loadDate','departDate','arriveDate','booking','line','bl','container','buyerAddress','buyerTaxId','shippedBy','paymentTerms','hsCode','temperature','loadPlan','commMode','commValue','commTo','commNote','status','eta','voyage','vessel','forwarder','freight','insurance','commPaid','bankId'].forEach(k => invoice[k] = String(g(k) ?? '').trim());
       if (!invoice.invNo || !invoice.customer) { toast(t('errInvReq'), 'err'); return; }
       if (!isEdit) {
         if (!S.invoices) {
@@ -1748,7 +1739,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
         ['pa', 'prate', 'prateInv', 'pbc'].forEach(id => $(id).oninput = payCalc);
         $('pd').onchange = fetchPRates;
         $('pcur').onchange = fetchPRates;
-        fetchPRates();
+        if (!S.payId) fetchPRates();
         $('pcn').onclick = () => { S.payId = null; detailView(); };
         $('psb').onclick = async () => {
           const a = +$('pa').value, r = +$('prate').value, ri = +$('prateInv').value;
@@ -1802,11 +1793,13 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
     if (!S.settings) {
       try { S.settings = (await api('settings')).settings || {}; } catch { S.settings = {}; }
     }
+    if (!(S.banks || []).length) { try { S.banks = (await api('bankAccounts')).banks || []; } catch {} }
     let kind = initialKind;
     let cCount = countContainers(inv.container);
 
     const buildDocHtml = (k, containersNum) => {
       const st = S.settings || {};
+      const bk = (S.banks || []).find(b => String(b.id) === String(inv.bankId)) || (S.banks || [])[0] || { bank: st.bank, branch: st.branch, account: st.account, swift: st.swift, iban: st.iban };
       const sym = { USD: '$', EUR: '€', EGP: 'EGP ' }[inv.currency] || (inv.currency + ' ');
       const base = location.href.replace(/[^/]*$/, '');
       const dt = String(inv.date || '').split('-').reverse().join('/');
@@ -1838,11 +1831,11 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
             <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Company Name</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(st.name)}</td><td style="border:1px solid #c5e1a5;padding:6px 8px"><b>${esc(inv.customer)}</b></td></tr>
             <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Register / Tax No.</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(st.regNo)}</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(inv.buyerTaxId)}</td></tr>
             <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Address</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(st.address)}</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(inv.buyerAddress)}${inv.country ? '<br>' + esc(inv.country) : ''}</td></tr>
-            <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Bank Name</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(st.bank)}</td><td style="border:1px solid #c5e1a5;padding:6px 8px" rowspan="4"><b>Container:</b> ${esc(inv.container)}<br><b>BL No:</b> ${esc(inv.bl)}<br><b>Line:</b> ${esc(inv.line)}</td></tr>
-            <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Branch</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(st.branch)}</td></tr>
-            <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Account No.</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(st.account)}</td></tr>
-            <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Swift Code</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(st.swift)}</td></tr>
-            <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">IBAN</td><td style="border:1px solid #c5e1a5;padding:6px 8px" colspan="2">${esc(st.iban)}</td></tr>
+            <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Bank Name</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(bk.bank)}</td><td style="border:1px solid #c5e1a5;padding:6px 8px" rowspan="4"><b>Container:</b> ${esc(inv.container)}<br><b>BL No:</b> ${esc(inv.bl)}<br><b>Line:</b> ${esc(inv.line)}</td></tr>
+            <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Branch</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(bk.branch)}</td></tr>
+            <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Account No.</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(bk.account)}</td></tr>
+            <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">Swift Code</td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(bk.swift)}</td></tr>
+            <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;font-weight:bold">IBAN</td><td style="border:1px solid #c5e1a5;padding:6px 8px" colspan="2">${esc(bk.iban)}</td></tr>
           </table>
           <table style="width:100%;border-collapse:collapse;margin-bottom:12px">
             <tr><td style="border:1px solid #c5e1a5;padding:6px 8px;width:19%"><b>Shipped by</b></td><td style="border:1px solid #c5e1a5;padding:6px 8px;width:31%">${esc(inv.shippedBy)}</td><td style="border:1px solid #c5e1a5;padding:6px 8px;width:22%"><b>Planned Loading Date</b></td><td style="border:1px solid #c5e1a5;padding:6px 8px">${esc(inv.loadPlan || inv.loadDate)}</td></tr>
@@ -1912,6 +1905,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
     const ex = (R.expenses || []).filter(q);
     const ps = (R.payments || []).filter(q);
     const rt = Number(i.rate || 0);
+    const descr = [...new Set((R.items || []).filter(q).map(x => x.desc || x.product).filter(Boolean))].join('; ');
     let v = 0, tons = 0;
     (R.items || []).filter(q).forEach(x => {
       const m = Number(x.cartons || 0) * Number(x.kg || 0) / 1000;
@@ -1924,7 +1918,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
     const com = commOf(i, v, tons);
     const dObj = parseLocalDate(i.date);
     const days = isNaN(dObj) ? 0 : Math.floor((todayLocal - dObj) / 86400000);
-    return { i, v, tons, ex, ps, paid, paidE, bank, expE, com, comE: com * rt, bal: v - paid, fx: paidE - paid * rt, profit: paidE + (v - paid) * rt - expE - com * rt - bank, days };
+    return { i, v, tons, ex, ps, paid, paidE, bank, expE, com, comE: com * rt, bal: v - paid, fx: paidE - paid * rt, profit: paidE + (v - paid) * rt - expE - com * rt - bank, days, descr };
   }
 
   async function dashboardView() {
@@ -1945,26 +1939,40 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
         </div>`;
 
       $('main').innerHTML = `
-        <div class="row-between" style="margin-bottom:14px">
+        <div class="dp-toolbar">
           <div class="chips" style="margin:0" id="dp-chips">
             <button class="chip active" data-dp="all">${esc(t('pAll'))}</button>
             <button class="chip" data-dp="month">${esc(t('pMonth'))}</button>
             <button class="chip" data-dp="3m">${esc(t('p3m'))}</button>
             <button class="chip" data-dp="year">${esc(t('pYear'))}</button>
           </div>
+          <div class="dp-range">
+            <label><span>${esc(t('fromDate'))}</span><input id="dp-from" type="date"></label>
+            <label><span>${esc(t('toDate'))}</span><input id="dp-to" type="date"></label>
+            <button class="btn btn-ghost btn-sm" id="dp-clear" style="display:none">${esc(t('clearDates'))}</button>
+          </div>
         </div>
         <div id="dw"></div><div id="dlog"></div>`;
 
       let period = 'all';
+      let customFrom = '';
+      let customTo = '';
       const draw = () => {
-        $('dp-chips').querySelectorAll('[data-dp]').forEach(b => b.classList.toggle('active', b.dataset.dp === period));
-        const from = period === 'month' ? mo + '-01' : period === '3m' ? localYmd(new Date(now.getFullYear(), now.getMonth() - 2, 1)) : period === 'year' ? now.getFullYear() + '-01-01' : '';
-        const C = ALL.filter(r => !from || String(r.i.date) >= from);
+        const isCustom = !!(customFrom || customTo);
+        $('dp-chips').querySelectorAll('[data-dp]').forEach(b => b.classList.toggle('active', !isCustom && b.dataset.dp === period));
+        $('dp-clear').style.display = isCustom ? '' : 'none';
+        const from = isCustom
+          ? customFrom
+          : period === 'month' ? mo + '-01' : period === '3m' ? localYmd(new Date(now.getFullYear(), now.getMonth() - 2, 1)) : period === 'year' ? now.getFullYear() + '-01-01' : '';
+        const to = isCustom ? customTo : '';
+        const C = ALL.filter(r => (!from || String(r.i.date) >= from) && (!to || String(r.i.date) <= to));
         const sum = k => C.reduce((s, r) => s + r[k], 0);
+        const totalInvEGP = C.reduce((s, r) => s + r.v * Number(r.i.rate || 0), 0);
         const debt = C.filter(r => r.bal > 0.005);
         const recv = debt.reduce((s, r) => s + r.bal * Number(r.i.rate || 0), 0);
         const vend = C.reduce((s, r) => s + r.ex.filter(e => e.paid === 'No').reduce((a, e) => a + Number(e.amountEGP || 0), 0), 0);
         const cdue = C.filter(r => r.com > 0 && r.i.commPaid !== 'Yes').reduce((s, r) => s + r.comE, 0);
+        const netPL = sum('profit');
         const late = debt.filter(r => r.days > 30);
         const inc = C.filter(r => r.i.status !== 'Closed' && (!r.i.bl || !r.i.container || !r.i.eta));
         const soon = localYmd(new Date(todayLocal.getTime() + 14 * 86400000));
@@ -1977,6 +1985,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
           if (String(r.i.date).slice(0, 7) === mo) b.m += r.v;
           if (r.bal > 0.005 && r.days > 30) b.o += r.bal;
         });
+        const curSub = Object.keys(byCur).map(c => `${c} ${num(byCur[c].v)}`).join(' · ');
 
         const months = [...Array(12)].map((_, k) => localYmd(new Date(now.getFullYear(), now.getMonth() - 11 + k, 1)).slice(0, 7));
         const mv = {}; months.forEach(x => mv[x] = 0);
@@ -1986,12 +1995,14 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
         const totalC = Math.max(1, C.length);
 
         $('dw').innerHTML = `
-          <div class="kpi-grid">
+          <div class="kpi-grid-5">
             ${kpi(t('invoices'), C.length, 'invoices')}
-            ${kpi(t('kpiProfit'), num(sum('profit')), 'trending', 'emerald', '', sum('profit') >= 0 ? 'kpi-val-emerald' : 'kpi-val-danger')}
+            ${kpi(t('kpiInvVal'), num(totalInvEGP), 'receipt', '', curSub)}
             ${kpi(t('kpiRecv'), num(recv), 'wallet', 'amber')}
             ${kpi(t('kpiOwe'), num(vend + cdue), 'receipt', 'danger', `${t('vendorsLabel')} ${num(vend)} + ${t('commsLabel')} ${num(cdue)}`)}
-            ${kpi(t('kpiNet'), num(recv - vend - cdue), 'check', 'emerald')}
+            ${kpi(t('kpiNetPL'), num(netPL), 'trending', netPL >= 0 ? 'emerald' : 'danger', '', netPL >= 0 ? 'kpi-val-emerald' : 'kpi-val-danger')}
+          </div>
+          <div class="kpi-grid-5" style="margin-bottom:16px">
             ${kpi(t('kpiExp'), num(sum('expE')), 'trending')}
             ${kpi(t('kpiBank'), num(sum('bank')), 'percent')}
             ${kpi(t('kpiFx'), num(sum('fx')), 'globe', sum('fx') >= 0 ? 'emerald' : 'danger')}
@@ -2045,14 +2056,26 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
             }).join('')}
           </div>
 
-          ${late.length ? `<div class="card"><div class="card-head"><h3>${icon('alert')}${esc(t('overdueTitle'))}</h3></div><div class="table-wrap"><table><thead><tr><th>${esc(t('invNo'))}</th><th>${esc(t('customer'))}</th><th>${esc(t('currency'))}</th><th>${esc(t('date'))}</th><th class="end">${esc(t('days'))}</th><th class="end">${esc(t('balance'))}</th></tr></thead><tbody>${late.map(r => `<tr class="alt clickable" data-inv="${esc(r.i.invNo)}"><td><strong>${esc(r.i.invNo)}</strong></td><td>${esc(r.i.customer)}</td><td>${esc(r.i.currency)}</td><td class="num">${esc(r.i.date)}</td><td class="end num"><span class="badge badge-no">${r.days}</span></td><td class="end num"><strong>${num(r.bal)}</strong></td></tr>`).join('')}</tbody></table></div></div>` : ''}
+          ${late.length ? `<div class="card"><div class="card-head"><h3>${icon('alert')}${esc(t('overdueTitle'))}</h3></div><div class="table-wrap"><table><thead><tr><th>${esc(t('invNo'))}</th><th>${esc(t('customer'))}</th><th>${esc(t('desc'))}</th><th>${esc(t('currency'))}</th><th>${esc(t('date'))}</th><th class="end">${esc(t('days'))}</th><th class="end">${esc(t('total'))}</th><th class="end">${esc(t('balance'))}</th></tr></thead><tbody>${late.map(r => `<tr class="alt clickable" data-inv="${esc(r.i.invNo)}"><td><strong>${esc(r.i.invNo)}</strong></td><td>${esc(r.i.customer)}</td><td class="wrap">${esc(r.descr)}</td><td>${esc(r.i.currency)}</td><td class="num">${esc(r.i.date)}</td><td class="end num"><span class="badge badge-no">${r.days}</span></td><td class="end num">${num(r.v)}</td><td class="end num"><strong>${num(r.bal)}</strong></td></tr>`).join('')}</tbody></table></div></div>` : ''}
 
-          ${ship.length ? `<div class="card"><div class="card-head"><h3>${icon('ship')}${esc(t('shipWatch'))}</h3></div><div class="table-wrap"><table><thead><tr><th>${esc(t('invNo'))}</th><th>${esc(t('customer'))}</th><th>${esc(t('vessel'))}</th><th>${esc(t('voyage'))}</th><th>${esc(t('eta'))}</th><th>${esc(t('status'))}</th><th>${esc(t('flag'))}</th></tr></thead><tbody>${ship.map(r => `<tr class="alt clickable" data-inv="${esc(r.i.invNo)}"><td><strong>${esc(r.i.invNo)}</strong></td><td>${esc(r.i.customer)}</td><td>${esc(r.i.vessel)}</td><td>${esc(r.i.voyage)}</td><td class="num">${esc(r.i.eta)}</td><td>${statusBadge(r.i.status)}</td><td>${r.i.eta && r.i.eta < today && !r.i.arriveDate ? `<span class="badge badge-no">${esc(t('late'))}</span>` : r.i.eta ? `<span class="badge st-shipped">${esc(t('soon'))}</span>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
+          ${ship.length ? `<div class="card"><div class="card-head"><h3>${icon('ship')}${esc(t('shipWatch'))}</h3></div><div class="table-wrap"><table><thead><tr><th>${esc(t('invNo'))}</th><th>${esc(t('customer'))}</th><th>${esc(t('desc'))}</th><th>${esc(t('vessel'))}</th><th>${esc(t('voyage'))}</th><th>${esc(t('container'))}</th><th>${esc(t('eta'))}</th><th>${esc(t('status'))}</th><th>${esc(t('flag'))}</th></tr></thead><tbody>${ship.map(r => `<tr class="alt clickable" data-inv="${esc(r.i.invNo)}"><td><strong>${esc(r.i.invNo)}</strong></td><td>${esc(r.i.customer)}</td><td class="wrap">${esc(r.descr)}</td><td>${esc(r.i.vessel)}</td><td>${esc(r.i.voyage)}</td><td class="num">${esc(r.i.container)}</td><td class="num">${esc(r.i.eta)}</td><td>${statusBadge(r.i.status)}</td><td>${r.i.eta && r.i.eta < today && !r.i.arriveDate ? `<span class="badge badge-no">${esc(t('late'))}</span>` : r.i.eta ? `<span class="badge st-shipped">${esc(t('soon'))}</span>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 
         $('dw').querySelectorAll('[data-inv]').forEach(tr => tr.onclick = () => go('detail', tr.dataset.inv));
       };
 
-      $('dp-chips').querySelectorAll('[data-dp]').forEach(b => b.onclick = () => { period = b.dataset.dp; draw(); });
+      $('dp-chips').querySelectorAll('[data-dp]').forEach(b => b.onclick = () => {
+        period = b.dataset.dp;
+        customFrom = ''; customTo = '';
+        $('dp-from').value = ''; $('dp-to').value = '';
+        draw();
+      });
+      $('dp-from').onchange = e => { customFrom = e.target.value; draw(); };
+      $('dp-to').onchange = e => { customTo = e.target.value; draw(); };
+      $('dp-clear').onclick = () => {
+        customFrom = ''; customTo = ''; period = 'all';
+        $('dp-from').value = ''; $('dp-to').value = '';
+        draw();
+      };
       draw();
 
       if (isAdmin()) {
@@ -2073,6 +2096,10 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
       const now = new Date();
       const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const rateCache = {};
+      const custs = [...new Set((R.invoices || []).map(i => i.customer).filter(Boolean))].sort();
+      const prods = [...new Set((R.items || []).map(x => x.product).filter(Boolean))].sort();
+      const optList = (arr, label) => `<option value="">${esc(label)}</option>` + arr.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      const lastPayOf = r => r.ps.map(p => String(p.date)).sort().pop() || '';
       const tbl = (headers, rowsHtml) => `<div class="card"><div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rowsHtml || `<tr><td colspan="${headers.length}" class="empty-cell">${esc(t('noData'))}</td></tr>`}</tbody></table></div></div>`;
       const tr = (cells, cls = 'alt') => `<tr class="${cls}">${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
 
@@ -2090,7 +2117,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
             </select>`)}
             ${inp('rf', t('fromDate'), '', 'date')}
             ${inp('rt', t('toDate'), '', 'date')}
-            <div id="cw"></div>
+            <div id="cw" style="display:contents"></div>
           </div>
           <div class="row" style="margin-top:14px">
             <button class="btn btn-primary btn-sm" id="rep-print">${icon('printer','ic-sm')}<span>${esc(t('printReport'))}</span></button>
@@ -2103,50 +2130,66 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
 
       const draw = async () => {
         const k = $('rk').value, a = $('rf').value, b = $('rt').value;
-        const invs = (R.invoices || []).filter(i => (!a || String(i.date) >= a) && (!b || String(i.date) <= b));
+        const pv = { cu: $('rcu') ? $('rcu').value : '', pr: $('rpr') ? $('rpr').value : '', st: $('rst') ? $('rst').value : '', cs: $('cs') ? $('cs').value : '', ci: $('cinv') ? $('cinv').value : '' };
+        if (k === 'stmt') {
+          const cs0 = pv.cs || custs[0] || '';
+          const mine = (R.invoices || []).filter(i => i.customer === cs0);
+          $('cw').innerHTML = f(t('customer'), `<select id="cs">${custs.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>`)
+            + f(t('invNo'), `<select id="cinv"><option value="">${esc(t('allInvoices'))}</option>${mine.map(i => `<option value="${esc(i.invNo)}">${esc(i.invNo)}</option>`).join('')}</select>`);
+          $('cs').value = cs0;
+          if (mine.some(i => String(i.invNo) === pv.ci)) $('cinv').value = pv.ci;
+          $('cs').onchange = () => { $('cinv').value = ''; draw(); };
+          $('cinv').onchange = draw;
+        } else {
+          $('cw').innerHTML = f(t('customer'), `<select id="rcu">${optList(custs, t('allCustomers'))}</select>`)
+            + f(t('product'), `<select id="rpr">${optList(prods, t('allProducts'))}</select>`)
+            + f(t('status'), `<select id="rst"><option value="">${esc(t('allStatuses'))}</option>${STATUS.map(x => `<option value="${x}">${esc(t('st_' + x))}</option>`).join('')}</select>`);
+          [['rcu', 'cu'], ['rpr', 'pr'], ['rst', 'st']].forEach(([id, key]) => { $(id).value = pv[key]; $(id).onchange = draw; });
+        }
+        const hasProd = i => !pv.pr || (R.items || []).some(x => String(x.invNo) === String(i.invNo) && x.product === pv.pr);
+        const invs = (R.invoices || []).filter(i => (!a || String(i.date) >= a) && (!b || String(i.date) <= b) && (!pv.cu || i.customer === pv.cu) && (!pv.st || (i.status || 'Draft') === pv.st) && hasProd(i));
         const C = invs.map(i => calcMetrics(R, i, todayLocal));
-        const prevCust = $('cs') ? $('cs').value : '';
-        $('cw').innerHTML = k === 'stmt' ? f(t('customer'), `<select id="cs">${[...new Set((R.invoices || []).map(i => i.customer))].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>`) : '';
-        if ($('cs')) { if (prevCust) setSel('cs', prevCust); $('cs').onchange = draw; }
-
         const sm = key => num(C.reduce((s, r) => s + r[key], 0));
         let html = '';
 
         if (k === 'sum') {
-          const hd = [t('invNo'), t('date'), t('customer'), t('currency'), t('total'), t('paid'), t('balance'), t('expensesEgp'), t('commission'), t('kpiBank'), t('realizedFx'), t('kpiProfit')];
-          html = tbl(hd, C.map(r => tr([esc(r.i.invNo), esc(r.i.date), esc(r.i.customer), esc(r.i.currency), num(r.v), num(r.paid), num(r.bal), num(r.expE), num(r.comE), num(r.bank), num(r.fx), num(r.profit)])).join('') + (C.length ? tr([`<b>${esc(t('total'))}</b>`,'','','','','','', sm('expE'), sm('comE'), sm('bank'), sm('fx'), sm('profit')], 'total-row') : ''));
-          csvPayload = { name: `report-summary-${localYmd()}.csv`, headers: hd, rows: C.map(r => [r.i.invNo, r.i.date, r.i.customer, r.i.currency, r.v, r.paid, r.bal, r.expE, r.comE, r.bank, r.fx, r.profit]) };
+          const hd = [t('invNo'), t('date'), t('customer'), t('status'), t('desc'), t('currency'), t('exchangeRate'), t('tons'), t('total'), t('paid'), t('balance'), t('expensesEgp'), t('commission'), t('kpiBank'), t('realizedFx'), t('kpiProfit'), t('incoterm'), t('container'), t('bl')];
+          html = tbl(hd, C.map(r => tr([esc(r.i.invNo), esc(r.i.date), esc(r.i.customer), statusBadge(r.i.status), esc(r.descr), esc(r.i.currency), esc(r.i.rate), num(r.tons, 3), num(r.v), num(r.paid), num(r.bal), num(r.expE), num(r.comE), num(r.bank), num(r.fx), num(r.profit), esc(r.i.incoterm), esc(r.i.container), esc(r.i.bl)])).join('')
+            + (C.length ? tr([`<b>${esc(t('total'))}</b>`, '', '', '', '', '', '', num(C.reduce((s, r) => s + r.tons, 0), 3), '', '', '', sm('expE'), sm('comE'), sm('bank'), sm('fx'), sm('profit'), '', '', ''], 'total-row') : ''));
+          csvPayload = { name: `report-summary-${localYmd()}.csv`, headers: hd, rows: C.map(r => [r.i.invNo, r.i.date, r.i.customer, r.i.status || 'Draft', r.descr, r.i.currency, r.i.rate, r.tons, r.v, r.paid, r.bal, r.expE, r.comE, r.bank, r.fx, r.profit, r.i.incoterm, r.i.container, r.i.bl]) };
         }
         if (k === 'stmt') {
-          const cust = $('cs') ? $('cs').value : '';
-          const ci = (R.invoices || []).filter(i => i.customer === cust);
+          const cust = $('cs').value, only = $('cinv').value;
+          const ci = (R.invoices || []).filter(i => i.customer === cust && (!only || String(i.invNo) === only));
           const allRows = [];
           for (const cu of [...new Set(ci.map(i => i.currency))]) {
             const curRate = (rateCache[cu] = rateCache[cu] || await getRate(cu));
             const cs = ci.filter(i => i.currency === cu).map(i => calcMetrics(R, i, todayLocal));
             const lines = [];
             cs.forEach(r => {
-              lines.push({ d: r.i.date, txt: `Invoice ${r.i.invNo}`, dr: r.v, cr: 0, e: r.v * Number(r.i.rate || 0) });
-              r.ps.forEach(p => lines.push({ d: p.date, txt: `Payment ${r.i.invNo}${p.bankName ? ' (' + p.bankName + ')' : ''}`, dr: 0, cr: payInv(p), e: -payEGP(p, r.i) }));
+              lines.push({ d: r.i.date, txt: `Invoice ${r.i.invNo}${r.descr ? ' — ' + r.descr : ''}`, rate: r.i.rate, dr: r.v, cr: 0, e: r.v * Number(r.i.rate || 0), tr: '', method: '', bank: '', bc: '' });
+              r.ps.forEach(p => lines.push({ d: p.date, txt: `Payment ${r.i.invNo}`, rate: p.rate, dr: 0, cr: payInv(p), e: -payEGP(p, r.i), tr: `${num(p.amount)} ${p.payCur || cu}`, method: p.method, bank: p.bankName, bc: p.bankCom ? `${num(p.bankCom)} ${p.payCur || cu}` : '' }));
             });
             lines.sort((x, y) => String(x.d).localeCompare(String(y.d)));
             let bal = 0, tdr = 0, tcr = 0, te = 0;
             const rHtml = lines.map(x => {
               bal += x.dr - x.cr; tdr += x.dr; tcr += x.cr; te += x.e;
-              allRows.push([cust, cu, x.d, x.txt, x.dr, x.cr, bal, x.e]);
-              return tr([esc(x.d), esc(x.txt), x.dr ? num(x.dr) : '', x.cr ? num(x.cr) : '', num(bal), num(x.e)]);
+              allRows.push([cust, cu, x.d, x.txt, x.rate, x.dr, x.tr, x.cr, bal, x.e, te, x.method, x.bank, x.bc]);
+              return tr([esc(x.d), esc(x.txt), esc(x.rate), x.dr ? num(x.dr) : '', esc(x.tr), x.cr ? num(x.cr) : '', num(bal), num(x.e), num(te), esc(x.method), esc(x.bank), esc(x.bc)]);
             }).join('');
             html += `<h3 class="currency-title">${esc(cust)} <span class="badge badge-plain">${esc(cu)}</span></h3>`
-              + tbl([t('date'), t('desc'), t('invoiced'), t('received'), t('balance'), t('egpVal')], rHtml + tr(['', `<b>${esc(t('total'))}</b>`, num(tdr), num(tcr), `<b>${num(bal)}</b>`, num(te)], 'total-row'))
-              + `<div class="summary-strip" style="margin-top:-6px;margin-bottom:16px"><div class="summary-item"><span>${esc(t('realizedFx'))}:</span><strong>${num(cs.reduce((s, r) => s + r.fx, 0))} EGP</strong></div><div class="summary-item"><span>${esc(t('unrealizedFx'))} (@ ${num(curRate)}):</span><strong>${num(cs.reduce((s, r) => s + r.bal * (curRate - Number(r.i.rate || 0)), 0))} EGP</strong></div></div>`;
+              + tbl([t('date'), t('desc'), t('exchangeRate'), t('invoiced'), t('transferAmt'), t('received'), t('balance'), t('egpVal'), t('balanceEgp'), t('method'), t('bank'), t('bankCom')], rHtml + tr(['', `<b>${esc(t('total'))}</b>`, '', num(tdr), '', num(tcr), `<b>${num(bal)}</b>`, num(te), num(te), '', '', ''], 'total-row'))
+              + `<div class="summary-strip" style="margin-top:-6px;margin-bottom:16px"><div class="summary-item"><span>${esc(t('total'))}:</span><strong>${num(tdr)} ${esc(cu)}</strong></div><div class="summary-item"><span>${esc(t('paid'))}:</span><strong>${num(tcr)} ${esc(cu)}</strong></div><div class="summary-item"><span>${esc(t('balance'))}:</span><strong>${num(bal)} ${esc(cu)}</strong></div><div class="summary-item"><span>${esc(t('realizedFx'))}:</span><strong>${num(cs.reduce((s, r) => s + r.fx, 0))} EGP</strong></div><div class="summary-item"><span>${esc(t('unrealizedFx'))} (@ ${num(curRate)}):</span><strong>${num(cs.reduce((s, r) => s + r.bal * (curRate - Number(r.i.rate || 0)), 0))} EGP</strong></div></div>`;
           }
-          csvPayload = { name: `statement-${cust.replace(/\W+/g, '_')}-${localYmd()}.csv`, headers: ['Customer','Currency','Date','Description','Invoiced','Received','Balance','EGP Value'], rows: allRows };
+          csvPayload = { name: `statement-${cust.replace(/\W+/g, '_')}-${localYmd()}.csv`, headers: ['Customer','Currency','Date','Description','Rate','Invoiced','Transfer','Received','Balance','EGP Value','Balance EGP','Method','Bank','Bank Comm.'], rows: allRows };
         }
         if (k === 'age') {
           const debt = C.filter(r => r.bal > 0.005);
-          const hd = [t('invNo'), t('customer'), t('currency'), t('date'), t('days'), '0-30', '31-60', '61-90', '90+'];
-          html = tbl(hd, debt.map(r => tr([esc(r.i.invNo), esc(r.i.customer), esc(r.i.currency), esc(r.i.date), r.days, r.days <= 30 ? num(r.bal) : '', r.days > 30 && r.days <= 60 ? num(r.bal) : '', r.days > 60 && r.days <= 90 ? num(r.bal) : '', r.days > 90 ? num(r.bal) : ''])).join(''));
-          csvPayload = { name: `aging-${localYmd()}.csv`, headers: hd, rows: debt.map(r => [r.i.invNo, r.i.customer, r.i.currency, r.i.date, r.days, r.days <= 30 ? r.bal : 0, r.days > 30 && r.days <= 60 ? r.bal : 0, r.days > 60 && r.days <= 90 ? r.bal : 0, r.days > 90 ? r.bal : 0]) };
+          const hd = [t('invNo'), t('customer'), t('desc'), t('status'), t('currency'), t('date'), t('days'), t('total'), t('paid'), t('balance'), '0-30', '31-60', '61-90', '90+', t('balanceEgp'), t('lastPay')];
+          const totE = debt.reduce((s, r) => s + r.bal * Number(r.i.rate || 0), 0);
+          html = tbl(hd, debt.map(r => tr([esc(r.i.invNo), esc(r.i.customer), esc(r.descr), statusBadge(r.i.status), esc(r.i.currency), esc(r.i.date), r.days, num(r.v), num(r.paid), `<b>${num(r.bal)}</b>`, r.days <= 30 ? num(r.bal) : '', r.days > 30 && r.days <= 60 ? num(r.bal) : '', r.days > 60 && r.days <= 90 ? num(r.bal) : '', r.days > 90 ? num(r.bal) : '', num(r.bal * Number(r.i.rate || 0)), esc(lastPayOf(r))])).join('')
+            + (debt.length ? tr([`<b>${esc(t('total'))}</b>`, '', '', '', '', '', '', '', '', '', '', '', '', '', num(totE), ''], 'total-row') : ''));
+          csvPayload = { name: `aging-${localYmd()}.csv`, headers: hd, rows: debt.map(r => [r.i.invNo, r.i.customer, r.descr, r.i.status || 'Draft', r.i.currency, r.i.date, r.days, r.v, r.paid, r.bal, r.days <= 30 ? r.bal : 0, r.days > 30 && r.days <= 60 ? r.bal : 0, r.days > 60 && r.days <= 90 ? r.bal : 0, r.days > 90 ? r.bal : 0, r.bal * Number(r.i.rate || 0), lastPayOf(r)]) };
         }
         if (k === 'owe') {
           const rc = {}, vd = {};
@@ -2265,21 +2308,63 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
     $('main').innerHTML = `<div class="card empty-cell">${esc(t('loading'))}</div>`;
     try {
       S.settings = (await api('settings')).settings || {};
-      const fields = [['name', 'companyName'], ['regNo', 'regNo'], ['address', 'address'], ['bank', 'bankName'], ['branch', 'branch'], ['account', 'accountNo'], ['swift', 'swift'], ['iban', 'iban']];
-      $('main').innerHTML = `
-        <div class="card">
-          <div class="card-head"><h3>${icon('company')}${esc(t('companyTitle'))}</h3></div>
-          <div class="form-grid">${fields.map(([k, lbl]) => inp('cs_' + k, t(lbl), S.settings[k], 'text', '', k === 'address' || k === 'iban' ? 'span-2' : '')).join('')}</div>
-          <div class="row" style="margin-top:16px"><button class="btn btn-primary" id="btn-save-co">${icon('check','ic-sm')}<span>${esc(t('save'))}</span></button></div>
-        </div>`;
-      $('btn-save-co').onclick = async () => {
-        const settings = {};
-        fields.forEach(([k]) => settings[k] = $('cs_' + k).value);
-        await api('saveSettings', { settings });
-        S.settings = settings;
-        toast(t('saved'), 'ok');
-      };
+      S.banks = (await api('bankAccounts')).banks || [];
+      S.bankEdit = null;
+      drawCompany();
     } catch {}
+  }
+  function drawCompany() {
+    const fields = [['name', 'companyName'], ['regNo', 'regNo'], ['address', 'address']];
+    const e = (S.banks || []).find(b => String(b.id) === String(S.bankEdit)) || {};
+    $('main').innerHTML = `
+      <div class="card">
+        <div class="card-head"><h3>${icon('company')}${esc(t('companyTitle'))}</h3></div>
+        <div class="form-grid">${fields.map(([k, lbl]) => inp('cs_' + k, t(lbl), S.settings[k], 'text', '', k === 'address' ? 'span-2' : '')).join('')}</div>
+        <div class="row" style="margin-top:16px"><button class="btn btn-primary" id="btn-save-co">${icon('check','ic-sm')}<span>${esc(t('save'))}</span></button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>${icon('wallet')}${esc(t('bankAccounts'))}</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>${esc(t('bankLabel'))}</th><th>${esc(t('bankName'))}</th><th>${esc(t('branch'))}</th><th>${esc(t('accountNo'))}</th><th>${esc(t('swift'))}</th><th>${esc(t('iban'))}</th><th>${esc(t('currency'))}</th><th></th></tr></thead>
+            <tbody>${(S.banks || []).map(b => `<tr class="alt"><td><strong>${esc(b.label)}</strong></td><td>${esc(b.bank)}</td><td>${esc(b.branch)}</td><td class="num">${esc(b.account)}</td><td class="num">${esc(b.swift)}</td><td class="num">${esc(b.iban)}</td><td>${esc(b.currency)}</td><td><div class="tbl-actions"><button class="btn btn-ghost btn-sm" data-editbank="${esc(b.id)}">${esc(t('edit'))}</button><button class="btn btn-danger btn-sm" data-delbank="${esc(b.id)}">${esc(t('delete'))}</button></div></td></tr>`).join('') || `<tr><td colspan="8" class="empty-cell">${esc(t('noData'))}</td></tr>`}</tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px dashed var(--border-strong)">
+          <h4 style="margin:0 0 12px;font-size:14px">${esc(e.id ? t('editBankAcc') : t('newBankAcc'))}</h4>
+          <div class="form-grid">
+            ${inp('bn_label', t('bankLabel'), e.label)}${inp('bn_bank', t('bankName'), e.bank)}${inp('bn_branch', t('branch'), e.branch)}
+            ${inp('bn_account', t('accountNo'), e.account)}${inp('bn_swift', t('swift'), e.swift)}${inp('bn_iban', t('iban'), e.iban, 'text', '', 'span-2')}
+            ${f(t('currency'), sel('currency', 'bn_cur', e.currency))}
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn btn-primary btn-sm" id="bn-save">${icon('check','ic-sm')}<span>${esc(t('save'))}</span></button>
+            ${e.id ? `<button class="btn btn-ghost btn-sm" id="bn-cancel">${esc(t('cancel'))}</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    $('btn-save-co').onclick = async () => {
+      const settings = {};
+      fields.forEach(([k]) => settings[k] = $('cs_' + k).value);
+      await api('saveSettings', { settings });
+      S.settings = { ...S.settings, ...settings };
+      toast(t('saved'), 'ok');
+    };
+    $('bn-save').onclick = async () => {
+      const bank = { id: S.bankEdit || '', label: $('bn_label').value.trim(), bank: $('bn_bank').value.trim(), branch: $('bn_branch').value.trim(), account: $('bn_account').value.trim(), swift: $('bn_swift').value.trim(), iban: $('bn_iban').value.trim(), currency: $('bn_cur').value };
+      if (!bank.label || !bank.bank) { toast(t('errBankReq'), 'err'); return; }
+      await api('saveBankAccount', { bank });
+      S.banks = (await api('bankAccounts')).banks || []; S.bankEdit = null;
+      toast(t('saved'), 'ok'); drawCompany();
+    };
+    if ($('bn-cancel')) $('bn-cancel').onclick = () => { S.bankEdit = null; drawCompany(); };
+    document.querySelectorAll('[data-editbank]').forEach(b => b.onclick = () => { S.bankEdit = b.dataset.editbank; drawCompany(); $('bn_label').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    document.querySelectorAll('[data-delbank]').forEach(b => b.onclick = async () => {
+      if (!(await confirmModal(t('confirmDelBank')))) return;
+      await api('delBankAccount', { id: b.dataset.delbank });
+      S.banks = (await api('bankAccounts')).banks || []; S.bankEdit = null;
+      toast(t('deleted'), 'ok'); drawCompany();
+    });
   }
 
   /* ==================== Lists ==================== */
@@ -2398,6 +2483,7 @@ tr.total-row td{background:var(--primary-soft);font-weight:800;border-top:2px so
     S.tab = can('rep_view') ? 'dashboard' : 'invoices';
     shell();
     loadLists().catch(() => {});
+    api('bankAccounts', {}, { silent: true }).then(j => { S.banks = j.banks || []; }).catch(() => {});
   } else {
     loginView();
   }
